@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>T72B3A</AssemblyName>
+    <RootNamespace>B3AMod</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=/_/T72B3A</PathMap>
+    <GameDir Condition="'$(GameDir)' == ''">$(GHPC_BIN)</GameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <EmbeddedResource Include="src\TurretSkins.bytes" LogicalName="B3A.TurretSkins" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(GameDir)' != ''">
+    <Reference Include="$(GameDir)\GHPC_Data\Managed\*.dll" Private="false" />
+    <Reference Include="MelonLoader" HintPath="$(GameDir)\MelonLoader\net35\MelonLoader.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)\MelonLoader\net35\0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDirectory" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == '' or !Exists('$(GameDir)\GHPC_Data\Managed\Assembly-CSharp.dll')"
+           Text="Set -p:GameDir to the GHPC Bin folder containing GHPC.exe, or set GHPC_BIN." />
+    <Error Condition="!Exists('$(GameDir)\MelonLoader\net35\MelonLoader.dll') or !Exists('$(GameDir)\MelonLoader\net35\0Harmony.dll')"
+           Text="MelonLoader and Harmony are required in MelonLoader\net35 under GameDir." />
+  </Target>
+</Project>

@@ -1,27 +1,25 @@
-# T-72B3A · Gunner, HEAT, PC!
+# T-72B3A for Gunner, HEAT, PC!
 
-[简体中文](README.md) · **English** · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · English · [Downloads](https://github.com/kare984/GHPC-T72B3A/releases) · [Changelog](CHANGELOG.md)
 
-An unofficial vehicle mod for Gunner, HEAT, PC! by KARE. The showcase adds a standalone T-72B3A alongside the original vehicles. You can also enable mission replacements, mix and match vehicle kits, and choose a language for each instrument panel.
+I'm KARE. I started this mod because I wanted to drive a T-72B3A in GHPC. The more I played, the more little things I noticed. One day I swung the camera around to the back of the tank and found the convoy light floating off the turret again.
 
-> **Download**　Open **Releases → v0.2.18 → Assets** and select `T-72B3A-0.2.18.zip`. The **Code → Download ZIP** archive contains documentation only.
+I relied heavily on AI to make this mod, especially for writing and debugging the code. I rebuilt the vehicle model, made the sights and instruments, and tested each round of changes in game. I'm happy enough with how it plays now to share it with anyone else who wants to take it for a spin.
 
-This update removes extra turret colliders on some mission replacements and fixes overlapping regions on the front, sides and roof. Custom convoy lights and three-digit numbers follow the model. Existing settings carry over.
+## Where to find it
 
-## Install or update
+Try the vehicle showcase first. The original lineup stays in place. If there's room, you'll find an extra **T-72B3A** near the T-80B, or near the T-72M1 if there's no T-80B. You can also pick the T-72B3A in the vehicle selector.
 
-| Local test environment | Version |
-| --- | --- |
-| Operating system | Windows x64 |
-| Gunner, HEAT, PC! | `0.1.0-alpha+20261130.1` |
-| MelonLoader | `0.7.1 Open-Beta` |
+**Mission replacements are off by default.** See the example below if you want the B3A to turn up in missions.
 
-Install the game and a compatible copy of MelonLoader separately. Other versions have not been verified.
+## Installation
 
-1. Close the game. Find the `Gunner HEAT PC\Bin` folder that contains `GHPC.exe`.
-2. **If upgrading**, move the four mod entries listed below to a backup folder outside `Mods`. Keep your other mods and `UserData` intact.
-3. Extract the archive and merge its `Mods` folder into `Bin`. Check the layout below to avoid a nested `Mods\Mods` folder.
-4. Launch the game and look for **T-72B3A** in the showcase or vehicle selection menu. The mod creates its settings on first launch.
+I've tested on Windows x64 with GHPC `0.1.0-alpha+20261130.1` and MelonLoader `0.7.1 Open-Beta`. I haven't tried other versions yet.
+
+1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) and close the game.
+2. Under **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases), download **`T-72B3A-0.2.18.zip`**. GitHub's automatic `Source code` archives lack the full set of models and instrument artwork.
+3. Updating? Move the four items under `Mods` shown below somewhere outside the game folder as a backup. Keep `UserData` and your other mods in place.
+4. Extract the `Mods` folder into `Gunner HEAT PC\Bin`. Merge it with the existing `Mods` folder. You should end up with this layout.
 
 ```text
 Bin/
@@ -33,23 +31,24 @@ Bin/
     └── t72b3a_tracks
 ```
 
-**To uninstall**, close the game and remove only those four entries under `Mods`. To roll back, restore your backup to the same locations.
+To uninstall, close the game and remove those four items. To roll back, put your backup in their place.
 
-## Settings
+## Switch the instruments to English
 
-Close the game and edit the existing keys under `[T-72B3A]` in `Bin\UserData\MelonPreferences.cfg`. Save, restart the game and start a new mission. Vehicles already in a mission keep their current kits.
+Run the game once, then quit. Open `Bin\UserData\MelonPreferences.cfg`, find `[T-72B3A]` and **edit the existing lines**. These four settings control the Arena display, laser warning display, fire control panel and turret azimuth indicator. Each one defaults to `"ZH"` for Chinese. Russian is `"RU"`.
 
-| Key | Default | Effect |
-| --- | --- | --- |
-| `Mission T-72 Replacement Chance (%)` | `0` | Each eligible T-72M or T-72M1 gets one independent roll. `0` disables replacement, `50` gives each vehicle a 50% chance, and `100` replaces all eligible vehicles |
-| `Front Protection Kit` | `false` | Hull front kit |
-| `Turret Front Relikt` | `false` | Turret front kit, keeping the original roof pieces |
-| `Side Protection Kit` | `false` | Side and rear kit |
-| `Field Kontakt-1 Kit` | `"Off"` | Independent add-on with `"Light"`, `"Medium"` and `"Heavy"` options |
-| `Arena Panel Style` | `"Panel"` | Choose `"Panel"`, `"Dial"` or `"Off"` |
-| `Arena Panel Language` | `"ZH"` | Choose `"ZH"`, `"EN"` or `"RU"` for the Arena panel |
+```toml
+"Arena Panel Language" = "EN"
+"Laser Warning Language" = "EN"
+"FCS Panel Language" = "EN"
+"Turret Azimuth Language" = "EN"
+```
 
-You can select the hull and turret kits independently. To use both front kits on every eligible mission replacement, change these three existing entries.
+The Arena counter appears only in the gunner's Sosna-U day and thermal views. If you prefer a round gauge, change `Arena Panel Style` from `"Panel"` to `"Dial"`. Set it to `"Off"` to hide the display.
+
+## Mission replacements
+
+Here's an example from the same section of the config. This gives every eligible T-72M and T-72M1 in a mission the B3A model with both front Relikt kits fitted.
 
 ```toml
 "Mission T-72 Replacement Chance (%)" = 100
@@ -57,20 +56,41 @@ You can select the hull and turret kits independently. To use both front kits on
 "Turret Front Relikt" = true
 ```
 
-The Arena panel appears only in the gunner’s day and thermal views. Set the other instrument languages separately with `Laser Warning Language`, `FCS Panel Language` and `Turret Azimuth Language`.
+For a mixed lineup, try `50`. The game rolls once per vehicle, so a group of four might get one B3A or all four. Set it back to `0` to leave the mission lineup alone. Save your changes, restart the game and enter a new mission.
 
-## Troubleshooting
+## Other options
 
-- **Original vehicles still appear**　Mission replacement is off by default. Check the section, vehicle type and percentage, then start a new mission. The showcase always keeps the originals.
-- **Mod or model missing**　Check that `Bin\Mods\T72B3A\t72b3a_parts` exists and that only one copy of `T72B3A.dll` is installed. Search `Bin\MelonLoader\Latest.log` for `T-72B3A` and the version number.
-- **Verify a download**　Compare the ZIP’s SHA-256 with `T-72B3A-0.2.18.zip.sha256.txt` from the same release. The archive includes `SHA256SUMS.txt` for individual files.
-- **Report a bug**　Open an issue with your versions, mission, vehicle source, relevant settings and steps to reproduce. For intermittent issues, include the frequency. Share only relevant log lines and remove usernames and local paths.
+The hull and turret kits are independent. Try enabling just `Turret Front Relikt` and taking a walk around the tank in the showcase. You'll see Relikt on the turret front and the original Kontakt-5 on the roof.
 
-## Credits
+| Setting | Default | What changes |
+| --- | --- | --- |
+| `Front Protection Kit` | `false` | Fits Relikt on the upper hull front and Kontakt-1 below it |
+| `Turret Front Relikt` | `false` | Replaces Kontakt-5 on the turret front with Relikt |
+| `Side Protection Kit` | `false` | Adds soft side skirt packs and side and rear slat panels |
+| `Field Kontakt-1 Kit` | `"Off"` | Extra Kontakt-1 in three layouts, `"Light"`, `"Medium"` or `"Heavy"` |
+| `Engine` | `"V92S2F_1130"` | Selects an engine preset. The config lists all available choices |
+| `Transmission` | `"Classic_4"` | `"Modern_15"` and `"Modern_25"` offer faster reverse speeds |
+| `Ammo Mode` | `"preset"` | Switch to `"custom"` to choose your in-game loadout, up to 45 rounds |
 
-- **KARE** created this mod and rebuilt the vehicle model using models and textures from Gaijin’s *War Thunder* as visual references.
-- The project team made the sights and instrument panels. Both sight configuration files retain the **MAR1989** credit from the reference material.
-- The mod draws its own convoy light lenses and digits, using GHPC’s lighting as a visual reference. The game supplies the switch states and vehicle number.
-- This community project is unaffiliated with the developers of either game. Original assets, trademarks and game titles belong to their respective owners.
+## If something goes wrong
 
-This repository hosts documentation. The compiled mod is distributed through Releases. The mod’s source code is private.
+Check for an accidental `Bin\Mods\Mods` folder first. If the vehicle is listed but the model is missing, look for `Bin\Mods\T72B3A\t72b3a_parts` and search `Bin\MelonLoader\Latest.log` for `T-72B3A`.
+
+Please open an [issue](https://github.com/kare984/GHPC-T72B3A/issues) with the mission name, whether the vehicle was picked directly or replaced by the mod, and any settings you changed. If only one vehicle in a whole row has the problem, that's useful to know too. Remove usernames and local paths from log excerpts.
+
+## Building from source
+
+The mod code is in `src`. Install the .NET 8 SDK, open a terminal in the repository root and point the build at your own GHPC `Bin` folder.
+
+```powershell
+dotnet build T72B3A.csproj -c Release -p:GameDir="D:\Games\Gunner HEAT PC\Bin"
+```
+
+You can also set `GHPC_BIN` and omit `-p:GameDir`. The project uses the game and MelonLoader assemblies from your installation. Install the matching release for its assets, then replace `Mods\T72B3A.dll` with the file from `bin\Release\T72B3A.dll`.
+
+## Credits and references
+
+- An unofficial player mod by **KARE**. I rebuilt the vehicle model using models and textures from Gaijin's *War Thunder* as references.
+- I made the sights from reference material. Both sight configs retain the credit to **MAR1989**. The instrument panels are my own work.
+- I used GHPC's convoy lights as a visual reference and drew the lenses and digits myself. The mod reads the switch state and vehicle number from the game.
+- Thanks to the T-90A and T-90M mod authors for ideas I used during development. I based the layout of this README on marsattackk's [GHPC T-90A](https://github.com/marsattackk/GHPC-T90A).

@@ -1,9 +1,16 @@
-# Only release documentation belongs in this repository.
+# Only the mod project, documentation and issue form belong here.
 *
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/README.en.md
 !/CHANGELOG.md
+!/T72B3A.csproj
 !/.github/
 !/.github/ISSUE_TEMPLATE/
 !/.github/ISSUE_TEMPLATE/bug_report.md
+!/src/
+!/src/*.cs
+!/src/TurretSkins.bytes
+!/docs/
+!/docs/*.md

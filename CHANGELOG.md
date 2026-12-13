@@ -4,13 +4,17 @@
 
 ## 0.2.18 · 2026-12-13
 
-- 移除部分任务替换车多出的旧侧板碰撞体。将炮塔外壳的共用面划入单个分区，防止同一对象重复登记。保留独立内构组件和原有外观。
-- 修正两种原车在更换炮塔模型后可能保留旧碰撞体的问题。新分区就绪前保留原车组件。
-- 车队灯改用自制灯面和三位编号，跟随模型、开关和受损状态。更新时请先移走旧版文件，保留配置并重新进入任务。
+### 简体中文
 
-- Removed legacy side colliders from affected mission replacements. Each shared turret surface now belongs to one region, and the mod registers each collider once. Separate interior parts and exterior artwork are preserved.
-- Fixed leftover colliders on both donor variants. The mod keeps the originals until the replacement regions are ready.
-- Custom convoy lights and three-digit numbers follow the model and respond to switch and damage states. Move the old mod files out before upgrading, keep your settings and start a new mission.
+- 任务里替换出来的 T-72M 和 T-72M1 偶尔会多出旧侧板和炮塔碰撞区。这版清掉了残留项，也修正了回放里部分区域重复登记的问题。
+- 车队灯的灯面和三位车号重新画过，跟着模型走。打开内构视图会隐藏，退出后恢复。
+- 这版开始提供模组源码和编译说明。旧配置可以继续用，更新时请先移走旧版模组文件。
+
+### English
+
+- Fixed leftover side panels and extra turret colliders on some T-72M and T-72M1 mission replacements. Also fixed duplicate registrations in the replay view.
+- Redrew the convoy lights and three-digit numbers. They follow the vehicle model, disappear in X-ray view and return when you leave it.
+- The mod source and build instructions are now included in the repository. Move the previous mod files out before updating. You can keep your settings.
 
 ## 0.2.17 · 2026-12-13
 

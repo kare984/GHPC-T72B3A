@@ -1,27 +1,25 @@
-# T-72B3A · Gunner, HEAT, PC!
+# T-72B3A for Gunner, HEAT, PC!
 
-**简体中文** · [English](README.en.md) · [版本记录 / Changelog](CHANGELOG.md)
+简体中文 · [English](README.en.md) · [下载](https://github.com/kare984/GHPC-T72B3A/releases) · [更新记录](CHANGELOG.md)
 
-KARE 制作的非官方载具模组。展示关卡会保留原车并增加一辆独立的 T-72B3A。你也可以让任务中的部分原版车辆换成这辆车，自行选择外观套件和仪表语言。
+我是 KARE。最早做这个模组，就是想自己在 GHPC 里开一辆 T-72B3A。后来一边玩一边改，越看越在意小地方。比如绕到车后面，才发现车队灯又跑到模型外面去了。
 
-> **下载安装包**　打开 GitHub 的 **Releases → v0.2.18 → Assets**，下载 `T-72B3A-0.2.18.zip`。仓库首页的 **Code → Download ZIP** 只有说明文件。
+这个模组是靠 AI 帮我做出来的。写代码、排查问题都用了很多 AI，我自己重做了模型，做了瞄具和仪表，也在游戏里一轮轮地测。现在玩下来已经比较满意了，发出来给同样喜欢这辆车的朋友试试。
 
-本版移除了部分替换车上多出的炮塔碰撞区，修正了正面、两侧和顶部的重叠。车队灯和三位编号改用自制灯面，随模型移动。升级时可以保留原配置。
+## 在哪儿能开到？
 
-## 安装与更新
+第一次玩建议先去展示关卡。原来的车还在，场地有空位时，旁边会多一辆 **T-72B3A**。可以先去 T-80B 附近找找，没这辆车的场景会优先找 T-72M1 附近的位置。载具选择界面也可以直接选 T-72B3A。
 
-| 本地验证环境 | 版本 |
-| --- | --- |
-| 系统 | Windows x64 |
-| Gunner, HEAT, PC! | `0.1.0-alpha+20261130.1` |
-| MelonLoader | `0.7.1 Open-Beta` |
+**默认不替换任务里的原车。** 想在任务里遇到它，往下看「任务替换」。
 
-游戏和 MelonLoader 需自行安装。以上是开发测试环境，其他版本的兼容性尚未验证。
+## 安装
 
-1. 完全退出游戏。找到含有 `GHPC.exe` 的 `Gunner HEAT PC\Bin` 文件夹。
-2. **更新旧版时**，先将下方四项移到 `Mods` 以外备份。保留其他模组和 `UserData`。
-3. 解压安装包，将其中的 `Mods` 文件夹合并到 `Bin`。检查目录结构，避免多套一层 `Mods`。
-4. 启动游戏，在展示关卡或载具选择界面查找 **T-72B3A**。配置会在首次启动后生成。
+我用的是 Windows x64、GHPC `0.1.0-alpha+20261130.1` 和 MelonLoader `0.7.1 Open-Beta`。其他版本我还没试过。
+
+1. 先装好 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，退出游戏。
+2. 在 [Releases](https://github.com/kare984/GHPC-T72B3A/releases) 的 **Assets** 里下载 **`T-72B3A-0.2.18.zip`**。GitHub 自动生成的 `Source code` 压缩包里没有完整的模型和仪表资源。
+3. 如果装过旧版，先把下面 `Mods` 下的四项移到游戏目录外备份。保留 `UserData` 和其他模组。
+4. 把压缩包里的 `Mods` 解压到 `Gunner HEAT PC\Bin`，和已有的 `Mods` 合并。装好后目录应该长这样。
 
 ```text
 Bin/
@@ -33,23 +31,11 @@ Bin/
     └── t72b3a_tracks
 ```
 
-**卸载**时退出游戏，仅移除上面列出的模组四项。需要回退时，将原备份放回相同位置。
+卸载时退出游戏，移走这四项就行。要回到旧版，把备份放回原处。
 
-## 配置
+## 任务替换
 
-退出游戏后，打开 `Bin\UserData\MelonPreferences.cfg`，在 `[T-72B3A]` 段修改已有选项。保存后重启并进入新任务。已生成的车辆不会在任务中途更换套件。
-
-| 配置键 | 默认值 | 用途 |
-| --- | --- | --- |
-| `Mission T-72 Replacement Chance (%)` | `0` | 每辆符合条件的 T-72M 或 T-72M1 独立抽取一次。`0` 关闭，`50` 为每车一半概率，`100` 全部替换 |
-| `Front Protection Kit` | `false` | 车体前部套件 |
-| `Turret Front Relikt` | `false` | 炮塔正面套件，保留顶部原有组件 |
-| `Side Protection Kit` | `false` | 侧面与尾部套件 |
-| `Field Kontakt-1 Kit` | `"Off"` | 独立附加套件，可选 `"Light"`、`"Medium"`、`"Heavy"` |
-| `Arena Panel Style` | `"Panel"` | 面板、圆盘或隐藏，可选 `"Panel"`、`"Dial"`、`"Off"` |
-| `Arena Panel Language` | `"ZH"` | 竞技场仪表可选 `"ZH"`、`"EN"`、`"RU"` |
-
-车体和炮塔的选项可以独立开启。若想让任务中的所有符合条件车辆使用两套前部改装，将已有的三项改成下面的值。
+装好后启动一次游戏，再退出。打开 `Bin\UserData\MelonPreferences.cfg`，找到 `[T-72B3A]`，直接改里面已有的行。比如我想让任务里符合条件的 T-72M、T-72M1 都换成这辆车，车体和炮塔正面都用化石，就改这三行。
 
 ```toml
 "Mission T-72 Replacement Chance (%)" = 100
@@ -57,20 +43,45 @@ Bin/
 "Turret Front Relikt" = true
 ```
 
-竞技场仪表只在炮手昼间和热成像视图中显示。其余仪表的语言分别由 `Laser Warning Language`、`FCS Panel Language`、`Turret Azimuth Language` 控制。
+想让新老车混编，可以把第一行改成 `50`。每辆车单独抽一次，所以四辆车里可能只换了一辆，也可能四辆都换了。改回 `0` 就关闭替换。保存后重启游戏，进一场新任务。
 
-## 常见问题
+## 车上有什么？
 
-- **任务里还是原车**　默认替换率为零。检查配置段和车型，修改后重新进入任务。展示关卡单独保留原车。
-- **找不到模组或外观缺失**　检查 `Bin\Mods\T72B3A\t72b3a_parts` 是否存在，确认只安装了一份 `T72B3A.dll`。在 `Bin\MelonLoader\Latest.log` 中搜索 `T-72B3A` 和版本号。
-- **核对下载**　将 ZIP 的 SHA-256 与同一 Release 的 `T-72B3A-0.2.18.zip.sha256.txt` 比较。包内 `SHA256SUMS.txt` 列出了每个文件的校验值。
-- **反馈问题**　在 Issues 中说明版本、任务、车辆来源、相关配置和复现步骤。若问题偶发，请附出现频率。只贴相关日志片段，隐去用户名和本机路径。
+**瞄具和仪表**　炮手有Sosna-U 昼间和热成像画面。竞技场的余量表只在这两个视图里显示，切到车外就收起来。喜欢圆表可以把 `Arena Panel Style` 改成 `"Dial"`，默认是 `"Panel"`，`"Off"` 隐藏仪表。
 
-## 制作与素材
+竞技场、激光告警、火控面板和炮塔方位表可以分别选中文、英文或俄文。对应的四项是 `Arena Panel Language`、`Laser Warning Language`、`FCS Panel Language` 和 `Turret Azimuth Language`，默认都是 `"ZH"`，另外两种是 `"EN"` 和 `"RU"`。
 
-- **KARE** 制作本模组，参考 Gaijin《战争雷霆》的模型和贴图，个人重构了本项目的载具模型。
-- 瞄具和仪表由本项目自行制作。两份瞄具配置保留了参考资料中的 **MAR1989** 署名。
-- 车队灯参考 GHPC 的显示效果，灯面和数字由模组自行绘制，开关和编号沿用游戏状态。
-- 本项目由玩家制作，与两款游戏的开发商均无官方隶属关系。原素材、商标和游戏名称归各自权利人所有。
+**外观和改装**　车体和炮塔可以分开选。比如只开 `Turret Front Relikt`，就能看到炮塔正面换成化石，顶部仍然保留接触五。要比较两种外观，在展示关卡绕一圈就很直观。
 
-此仓库提供说明，安装包通过 Releases 分发。模组源码未公开。
+| 配置项 | 默认值 | 改了会怎样 |
+| --- | --- | --- |
+| `Front Protection Kit` | `false` | 换上车体前部套件，首上是化石，首下是接触一 |
+| `Turret Front Relikt` | `false` | 炮塔正面的接触五换成化石 |
+| `Side Protection Kit` | `false` | 加装侧裙软包和侧后方格栅 |
+| `Field Kontakt-1 Kit` | `"Off"` | 额外的接触一，可选 `"Light"`、`"Medium"`、`"Heavy"` |
+| `Engine` | `"V92S2F_1130"` | 切换发动机预设，所有选项都写在配置文件里 |
+| `Transmission` | `"Classic_4"` | 另有 `"Modern_15"` 和 `"Modern_25"` 两种倒车更快的预设 |
+| `Ammo Mode` | `"preset"` | 改为 `"custom"` 可以自选游戏配弹，总数上限 45 发 |
+
+## 遇到问题
+
+找不到车时，先看一下有没有装成 `Bin\Mods\Mods`。如果车能选但模型没出来，检查 `Bin\Mods\T72B3A\t72b3a_parts` 是否在，再到 `Bin\MelonLoader\Latest.log` 里搜 `T-72B3A`。
+
+欢迎到 [Issues](https://github.com/kare984/GHPC-T72B3A/issues) 留言。告诉我在哪个任务、开的独立车还是替换车、改过哪些选项。如果同一排车只有一辆出问题，这条信息也很有用。贴日志时请把用户名和本机路径遮掉。
+
+## 想自己编译
+
+仓库里的 `src` 是模组源码。安装 .NET 8 SDK 后，在仓库根目录运行下面这条命令，把示例路径换成你自己的游戏 `Bin` 目录。
+
+```powershell
+dotnet build T72B3A.csproj -c Release -p:GameDir="D:\Games\Gunner HEAT PC\Bin"
+```
+
+也可以设置环境变量 `GHPC_BIN`，省掉 `-p:GameDir`。项目从本机读取游戏和 MelonLoader 的依赖，输出 `bin\Release\T72B3A.dll`。先装同版本的完整安装包，再用编译出的 DLL 替换其中的同名文件。
+
+## 制作和参考
+
+- **KARE** 制作的非官方玩家模组。载具模型和贴图参考了 Gaijin 的《战争雷霆》，模型由我个人重构。
+- 瞄具按参考资料自行制作，两份瞄具配置保留了 **MAR1989** 的署名。仪表是自己做的。
+- 车队灯参考了 GHPC 里的显示效果，灯面和数字由我重画。开关和车号读取游戏里的状态。
+- 感谢 T-90A 和 T-90M 模组作者提供的开发思路。这篇介绍的写法参考了 marsattackk 的 [GHPC T-90A](https://github.com/marsattackk/GHPC-T90A)。
