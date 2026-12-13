@@ -7,6 +7,8 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Keep Release builds identical in Git checkouts and source archives. -->
+    <EnableSourceLink Condition="'$(Configuration)' == 'Release'">false</EnableSourceLink>
     <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=/_/T72B3A</PathMap>
     <GameDir Condition="'$(GameDir)' == ''">$(GHPC_BIN)</GameDir>
   </PropertyGroup>
