@@ -4,9 +4,9 @@
 
 An unofficial vehicle mod for Gunner, HEAT, PC! by KARE. The showcase adds a standalone T-72B3A alongside the original vehicles. You can also enable mission replacements, mix and match vehicle kits, and choose a language for each instrument panel.
 
-> **Download**　Open **Releases → v0.2.17 → Assets** and select `T-72B3A-0.2.17.zip`. The **Code → Download ZIP** archive contains documentation only.
+> **Download**　Open **Releases → v0.2.18 → Assets** and select `T-72B3A-0.2.18.zip`. The **Code → Download ZIP** archive contains documentation only.
 
-This build fixes an intermittent overlap between Relikt and Kontakt-5 in the interior view of mission replacements. You can keep your existing settings.
+This update removes extra turret colliders on some mission replacements and fixes overlapping regions on the front, sides and roof. Custom convoy lights and three-digit numbers follow the model. Existing settings carry over.
 
 ## Install or update
 
@@ -63,14 +63,14 @@ The Arena panel appears only in the gunner’s day and thermal views. Set the ot
 
 - **Original vehicles still appear**　Mission replacement is off by default. Check the section, vehicle type and percentage, then start a new mission. The showcase always keeps the originals.
 - **Mod or model missing**　Check that `Bin\Mods\T72B3A\t72b3a_parts` exists and that only one copy of `T72B3A.dll` is installed. Search `Bin\MelonLoader\Latest.log` for `T-72B3A` and the version number.
-- **Verify a download**　Compare the ZIP’s SHA-256 with `T-72B3A-0.2.17.zip.sha256.txt` from the same release. The archive includes `SHA256SUMS.txt` for individual files.
+- **Verify a download**　Compare the ZIP’s SHA-256 with `T-72B3A-0.2.18.zip.sha256.txt` from the same release. The archive includes `SHA256SUMS.txt` for individual files.
 - **Report a bug**　Open an issue with your versions, mission, vehicle source, relevant settings and steps to reproduce. For intermittent issues, include the frequency. Share only relevant log lines and remove usernames and local paths.
 
 ## Credits
 
-- **KARE** created the mod and built the instrument panels independently.
-- Some models and textures were reworked and modified from Gaijin’s *War Thunder*.
-- Both sight configuration files retain the original **MAR1989** credit. The fallback marker light mesh comes from a stock GHPC vehicle.
+- **KARE** created this mod and rebuilt the vehicle model using models and textures from Gaijin’s *War Thunder* as visual references.
+- The project team made the sights and instrument panels. Both sight configuration files retain the **MAR1989** credit from the reference material.
+- The mod draws its own convoy light lenses and digits, using GHPC’s lighting as a visual reference. The game supplies the switch states and vehicle number.
 - This community project is unaffiliated with the developers of either game. Original assets, trademarks and game titles belong to their respective owners.
 
 This repository hosts documentation. The compiled mod is distributed through Releases. The mod’s source code is private.

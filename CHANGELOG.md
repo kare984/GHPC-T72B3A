@@ -2,6 +2,16 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
+## 0.2.18 · 2026-12-13
+
+- 移除部分任务替换车多出的旧侧板碰撞体。将炮塔外壳的共用面划入单个分区，防止同一对象重复登记。保留独立内构组件和原有外观。
+- 修正两种原车在更换炮塔模型后可能保留旧碰撞体的问题。新分区就绪前保留原车组件。
+- 车队灯改用自制灯面和三位编号，跟随模型、开关和受损状态。更新时请先移走旧版文件，保留配置并重新进入任务。
+
+- Removed legacy side colliders from affected mission replacements. Each shared turret surface now belongs to one region, and the mod registers each collider once. Separate interior parts and exterior artwork are preserved.
+- Fixed leftover colliders on both donor variants. The mod keeps the originals until the replacement regions are ready.
+- Custom convoy lights and three-digit numbers follow the model and respond to switch and damage states. Move the old mod files out before upgrading, keep your settings and start a new mission.
+
 ## 0.2.17 · 2026-12-13
 
 - 修复任务替换车启用车体或炮塔正面化石套件后，查看内构时偶尔仍能看到原接触五组件的问题。两套改装可分别开启，也可以同时开启。
