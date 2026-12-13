@@ -1,25 +1,25 @@
 # T-72B3A for Gunner, HEAT, PC!
 
-简体中文 · [English](README.en.md) · [下载](https://github.com/kare984/GHPC-T72B3A/releases) · [更新记录](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Download v0.2.18](https://github.com/kare984/GHPC-T72B3A/releases) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
 
-我是 KARE。最早做这个模组，就是想自己在 GHPC 里开一辆 T-72B3A。后来一边玩一边改，越看越在意小地方。比如绕到车后面，才发现车队灯又跑到模型外面去了。
+**T-72B3A** adds a standalone, playable vehicle to *Gunner, HEAT, PC!* (GHPC). Developed by **KARE** for personal play, the mod includes a rebuilt vehicle model, a detailed interior visible in X-ray view, Sosna-U day and thermal sights, and custom laser warning and Arena-M displays.
 
-这个模组是靠 AI 帮我做出来的。写代码、排查问题都用了很多 AI，我自己重做了模型，做了瞄具和仪表，也在游戏里一轮轮地测。现在玩下来已经比较满意了，发出来给同样喜欢这辆车的朋友试试。
+The T-72B3A is available in the vehicle selector. The showcase adds one vehicle near the T-80B or T-72M1 when space permits. **Mission replacement is optional and disabled by default.**
 
-## 在哪儿能开到？
+[![T-72B3A on the GHPC training range, front view](docs/images/exterior.jpg)](docs/images/exterior.jpg)
 
-第一次玩建议先去展示关卡。原来的车还在，场地有空位时，旁边会多一辆 **T-72B3A**。可以先去 T-80B 附近找找，没这辆车的场景会优先找 T-72M1 附近的位置。载具选择界面也可以直接选 T-72B3A。
+| On the range | X-ray view |
+| :---: | :---: |
+| [![T-72B3A firing on the training range](docs/images/firing.jpg)](docs/images/firing.jpg) | [![T-72B3A with the in-game X-ray overlay enabled](docs/images/xray.jpg)](docs/images/xray.jpg) |
 
-**默认不替换任务里的原车。** 想在任务里遇到它，往下看「任务替换」。
+## Installation
 
-## 安装
+Tested on Windows x64 with GHPC `0.1.0-alpha+20261130.1` and MelonLoader `0.7.1 Open-Beta`.
 
-我用的是 Windows x64、GHPC `0.1.0-alpha+20261130.1` 和 MelonLoader `0.7.1 Open-Beta`。其他版本我还没试过。
-
-1. 先装好 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，退出游戏。
-2. 在 [Releases](https://github.com/kare984/GHPC-T72B3A/releases) 的 **Assets** 里下载 **`T-72B3A-0.2.18.zip`**。GitHub 自动生成的 `Source code` 压缩包里没有完整的模型和仪表资源。
-3. 如果装过旧版，先把下面 `Mods` 下的四项移到游戏目录外备份。保留 `UserData` 和其他模组。
-4. 把压缩包里的 `Mods` 解压到 `Gunner HEAT PC\Bin`，和已有的 `Mods` 合并。装好后目录应该长这样。
+1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC and close the game.
+2. Download **`T-72B3A-0.2.18.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases). GitHub's `Source code` archives omit the runtime assets.
+3. Extract the `Mods` folder into `Gunner HEAT PC\Bin`, alongside `GHPC.exe`. Merge with the existing `Mods` folder.
+4. Launch GHPC and select **T-72B3A** or open the vehicle showcase.
 
 ```text
 Bin/
@@ -31,57 +31,67 @@ Bin/
     └── t72b3a_tracks
 ```
 
-卸载时退出游戏，移走这四项就行。要回到旧版，把备份放回原处。
+To uninstall, close GHPC and remove only the four entries shown under `Mods`.
 
-## 任务替换
+## In-game displays
 
-装好后启动一次游戏，再退出。打开 `Bin\UserData\MelonPreferences.cfg`，找到 `[T-72B3A]`，直接改里面已有的行。比如我想让任务里符合条件的 T-72M、T-72M1 都换成这辆车，车体和炮塔正面都用化石，就改这三行。
+| Laser warning | Arena-M |
+| :---: | :---: |
+| [![English laser warning panel with a circular display and status lights](docs/images/laser-en.png)](docs/images/laser-en.png) | [![English Arena-M panel showing four groups and a total of 12](docs/images/arena-en.png)](docs/images/arena-en.png) |
+
+**Laser warning.** The panel appears in the lower-right corner of the exterior view. When the game triggers an alert, the corresponding indicators on the ring light up alongside the red **DANGER** lamp. The three status lights show power, signal and fault states. The alert sound can be muted separately. The panel is hidden in X-ray view and during after-action review.
+
+**Arena-M.** The counter appears only in the gunner's day and thermal sights. It shows the remaining interceptors in four groups and a running total. The illustration shows a full count of 12. The rectangular panel and circular dial display the same information.
+
+### Display settings
+
+The first launch creates a `[T-72B3A]` section in `Bin\UserData\MelonPreferences.cfg`. Close the game before editing the existing entries. The following example enables both panels in English with audible laser alerts.
 
 ```toml
-"Mission T-72 Replacement Chance (%)" = 100
-"Front Protection Kit" = true
-"Turret Front Relikt" = true
+"Laser Warning Enabled" = true
+"Laser Warning Sound" = true
+"Laser Warning Language" = "EN"
+"Arena Panel Language" = "EN"
+"Arena Panel Style" = "Panel"
 ```
 
-想让新老车混编，可以把第一行改成 `50`。每辆车单独抽一次，所以四辆车里可能只换了一辆，也可能四辆都换了。改回 `0` 就关闭替换。保存后重启游戏，进一场新任务。
+Each display supports `"EN"` (English), `"ZH"` (Simplified Chinese, default) and `"RU"` (Russian). Set `Arena Panel Style` to `"Panel"` for the layout shown above, `"Dial"` for the round display or `"Off"` to hide the counter.
 
-## 车上有什么？
+## Mission and vehicle options
 
-**瞄具和仪表**　炮手有Sosna-U 昼间和热成像画面。竞技场的余量表只在这两个视图里显示，切到车外就收起来。喜欢圆表可以把 `Arena Panel Style` 改成 `"Dial"`，默认是 `"Panel"`，`"Off"` 隐藏仪表。
+Set `"Mission T-72 Replacement Chance (%)"` in the same section. The game applies the percentage independently to each eligible T-72M and T-72M1. At `0` the original lineup stays intact. At `50` each vehicle has an equal chance of replacement. At `100` all eligible vehicles are replaced. The showcase retains its original lineup regardless of this setting.
 
-竞技场、激光告警、火控面板和炮塔方位表可以分别选中文、英文或俄文。对应的四项是 `Arena Panel Language`、`Laser Warning Language`、`FCS Panel Language` 和 `Turret Azimuth Language`，默认都是 `"ZH"`，另外两种是 `"EN"` 和 `"RU"`。
-
-**外观和改装**　车体和炮塔可以分开选。比如只开 `Turret Front Relikt`，就能看到炮塔正面换成化石，顶部仍然保留接触五。要比较两种外观，在展示关卡绕一圈就很直观。
-
-| 配置项 | 默认值 | 改了会怎样 |
+| Setting | Default | Available options |
 | --- | --- | --- |
-| `Front Protection Kit` | `false` | 换上车体前部套件，首上是化石，首下是接触一 |
-| `Turret Front Relikt` | `false` | 炮塔正面的接触五换成化石 |
-| `Side Protection Kit` | `false` | 加装侧裙软包和侧后方格栅 |
-| `Field Kontakt-1 Kit` | `"Off"` | 额外的接触一，可选 `"Light"`、`"Medium"`、`"Heavy"` |
-| `Engine` | `"V92S2F_1130"` | 切换发动机预设，所有选项都写在配置文件里 |
-| `Transmission` | `"Classic_4"` | 另有 `"Modern_15"` 和 `"Modern_25"` 两种倒车更快的预设 |
-| `Ammo Mode` | `"preset"` | 改为 `"custom"` 可以自选游戏配弹，总数上限 45 发 |
+| `Front Protection Kit` | `false` | Enables the front hull kit with Relikt and Kontakt-1. |
+| `Turret Front Relikt` | `false` | Fits Relikt to the turret front and retains the roof panels. |
+| `Side Protection Kit` | `false` | Adds soft side skirt packs and slat panels along the sides and rear. |
+| `Field Kontakt-1 Kit` | `"Off"` | Additional layouts include `"Light"`, `"Medium"` and `"Heavy"`. |
+| `Engine` | `"V92S2F_1130"` | The configuration file lists the engine presets. |
+| `Transmission` | `"Classic_4"` | `"Modern_15"` and `"Modern_25"` offer faster reverse speeds. |
+| `Ammo Mode` | `"preset"` | `"custom"` allows a player-defined loadout of up to 45 rounds. |
 
-## 遇到问题
+Hull and turret kits can be selected independently. Save the file, restart GHPC and enter a new mission to apply vehicle changes.
 
-找不到车时，先看一下有没有装成 `Bin\Mods\Mods`。如果车能选但模型没出来，检查 `Bin\Mods\T72B3A\t72b3a_parts` 是否在，再到 `Bin\MelonLoader\Latest.log` 里搜 `T-72B3A`。
+## Troubleshooting
 
-欢迎到 [Issues](https://github.com/kare984/GHPC-T72B3A/issues) 留言。告诉我在哪个任务、开的独立车还是替换车、改过哪些选项。如果同一排车只有一辆出问题，这条信息也很有用。贴日志时请把用户名和本机路径遮掉。
+If the vehicle is missing, check for a nested `Bin\Mods\Mods` directory. If the vehicle appears in the selector without its model, verify that `Bin\Mods\T72B3A\t72b3a_parts` is present and search `Bin\MelonLoader\Latest.log` for `T-72B3A`.
 
-## 想自己编译
+[Bug reports](https://github.com/kare984/GHPC-T72B3A/issues) should include the game and mod versions, mission name, vehicle source, relevant settings and steps to reproduce. Remove usernames and local paths from log excerpts.
 
-仓库里的 `src` 是模组源码。安装 .NET 8 SDK 后，在仓库根目录运行下面这条命令，把示例路径换成你自己的游戏 `Bin` 目录。
+## Building from source
+
+Install the .NET 8 SDK. Run the following command from the repository root, substituting the path to the local GHPC `Bin` directory.
 
 ```powershell
 dotnet build T72B3A.csproj -c Release -p:GameDir="D:\Games\Gunner HEAT PC\Bin"
 ```
 
-也可以设置环境变量 `GHPC_BIN`，省掉 `-p:GameDir`。项目从本机读取游戏和 MelonLoader 的依赖，输出 `bin\Release\T72B3A.dll`。先装同版本的完整安装包，再用编译出的 DLL 替换其中的同名文件。
+The project also accepts `GHPC_BIN` in place of `-p:GameDir`. It references the local GHPC and MelonLoader assemblies. Install the matching release for its assets, then copy `bin\Release\T72B3A.dll` to `Bin\Mods\T72B3A.dll`.
 
-## 制作和参考
+## Asset sources and acknowledgments
 
-- **KARE** 制作的非官方玩家模组。载具模型和贴图参考了 Gaijin 的《战争雷霆》，模型由我个人重构。
-- 瞄具按参考资料自行制作，两份瞄具配置保留了 **MAR1989** 的署名。仪表是自己做的。
-- 车队灯参考了 GHPC 里的显示效果，灯面和数字由我重画。开关和车号读取游戏里的状态。
-- 感谢 T-90A 和 T-90M 模组作者提供的开发思路。这篇介绍的写法参考了 marsattackk 的 [GHPC T-90A](https://github.com/marsattackk/GHPC-T90A)。
+- **KARE** developed this unofficial mod and rebuilt the vehicle model for GHPC using models and textures from Gaijin's *War Thunder* as visual references.
+- The day and thermal sights were rebuilt for this project. The instrument panels are original work by KARE.
+- Thanks to the authors of the T-90A and T-90M mods for the development ideas they shared.
+- This mod was completed with assistance from **OpenAI's ChatGPT**. Special thanks for help with programming, debugging and documentation.

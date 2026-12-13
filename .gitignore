@@ -3,7 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
-!/README.en.md
+!/README.zh-CN.md
 !/CHANGELOG.md
 !/T72B3A.csproj
 !/.github/
@@ -14,3 +14,11 @@
 !/src/TurretSkins.bytes
 !/docs/
 !/docs/*.md
+!/docs/images/
+!/docs/images/exterior.jpg
+!/docs/images/firing.jpg
+!/docs/images/xray.jpg
+!/docs/images/laser-en.png
+!/docs/images/laser-zh.png
+!/docs/images/arena-en.png
+!/docs/images/arena-zh.png
