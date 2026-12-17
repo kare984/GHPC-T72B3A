@@ -12,8 +12,11 @@ using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(B3AMod.ArenaMod), "T-72B3A", "0.2.18", "KARE")]
+[assembly: MelonInfo(typeof(B3AMod.ArenaMod), "T-72B3A", "0.2.34-local", "KARE")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
+// OnInitializeMelon registers the patches explicitly, including optional ones.
+// Letting the loader also call PatchAll would run the same hooks twice.
+[assembly: HarmonyDontPatchAll]
 namespace B3AMod
 {
     /// <summary>
@@ -395,20 +398,32 @@ namespace B3AMod
             bag_b = cfg.CreateEntry<float>("Hull bag colour B", 0.29f);
             bag_r.Comment = "Flat colour for the hull side Relikt bags / slat, which legacy ships without a material";
             harmony = new HarmonyLib.Harmony("T-72B3A");
+            B3ASummerNet.Register(harmony);
             B3ASpawnPolicy.Register(harmony);
             SosnaVegetation.Register(harmony);
+            B3AVisualEffects.Register(harmony);
+            B3AXrayDisplay.Register(harmony);
+            B3AMissionMenu.Register(harmony);
+            B3ACompassTicks.Register(harmony);
             harmony.CreateClassProcessor(typeof(B3AAinetFuze)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaSlewGeometry)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaRangefinder)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaManualRange)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaClosePoint)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaDirectionInput)).Patch();
+            harmony.CreateClassProcessor(typeof(SosnaHoldAimPoint)).Patch();
+            harmony.CreateClassProcessor(typeof(SosnaLockLead)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaPlayerTakeover)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaMissilePose)).Patch();
             harmony.CreateClassProcessor(typeof(B3AMissileSteering)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaLaunch)).Patch();
             harmony.CreateClassProcessor(typeof(B3ACookoffEffects)).Patch();
             harmony.CreateClassProcessor(typeof(B3ACookoffParticleActivate)).Patch();
+            harmony.CreateClassProcessor(typeof(B3ACookoffParticleDeactivate)).Patch();
+            harmony.CreateClassProcessor(typeof(B3AHullAmmoFire)).Patch();
+            harmony.CreateClassProcessor(typeof(B3ACompartmentFireBurst)).Patch();
+            harmony.CreateClassProcessor(typeof(B3ACompartmentSmoke)).Patch();
+            harmony.CreateClassProcessor(typeof(B3ACompartmentFlame)).Patch();
             harmony.CreateClassProcessor(typeof(B3ALaserEvents.ActualPulse)).Patch();
             harmony.CreateClassProcessor(typeof(B3ALaserEvents.AiMeasurement)).Patch();
             harmony.CreateClassProcessor(typeof(SosnaDefaultSight.Rescan)).Patch();
@@ -661,6 +676,9 @@ namespace B3AMod
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
+            B3AVisualEffects.ResetWindow();
+            B3ACookoffEffects.Reset();
+            B3ANativeMaterial.SceneChanged();
             // static caches from the previous scene point at destroyed objects. The mission-restart crash happened
             // inside the vehicle conversion, right where those stale references get touched, so they are cleared
             // before anything else runs.
@@ -692,6 +710,8 @@ namespace B3AMod
         private readonly float meshRescanStart = 0f;
         public override void OnUpdate()
         {
+            B3AVisualEffects.UpdateWindow();
+            B3ACookoffEffects.Pump();
             if (ModLog.Verbose)
                 TurretPartNames.Tick(); // one-shot name dump for the turret/gun/hatch meshes
             if (ModLog.Verbose)
@@ -1067,6 +1087,7 @@ namespace B3AMod
                         B3AAmmoLoadout.Arm(vic);
                         B3APowerpack.Arm(vic);
                         B3AOptionalProtection.Arm(vic);
+                        B3ASummerNet.Arm(vic);
                         B3ATextures.Arm(vic);
                         B3AArenaM.Arm(vic);
                         ArmorFullInstaller.Run(vic, true);
@@ -1103,6 +1124,9 @@ namespace B3AMod
                         if (ModLog.Verbose)
                             HullArmourList.Run(vic);
                         // per-piece shifting removed: T-90A route keeps the stock plates untouched
+                        // TurretArmourReplace disabled (RESEARCH 050): swapping the stock turret collider meshes for the
+                        // 200k-vertex bone_turret skeleton destroyed three real armour pieces once the mesh became readable.
+                        // SelfBuiltArmour disabled: the four stock meshes chosen earlier were the wrong objects (RESEARCH 031)
                         ArmourNudge.Tick(vic);
                         ArmourHeightTrim.Run(vic);
                         if (ModLog.Verbose)

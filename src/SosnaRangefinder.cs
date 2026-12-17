@@ -46,17 +46,20 @@ namespace B3AMod
         {
             fcs.TargetRange = distance;
             var control = fcs.GetComponentInParent<SosnaFireControl>(true);
-            if (control == null || !control.IsInstalled || fcs.LaserOrigin == null)
+            if (control == null || !control.IsInstalled || control.MainFireControl != fcs || fcs.FcsFault || fcs.LaserOrigin == null)
                 return;
             // Apply the accepted range in the same tick. Commander aiming and Delta-D
             // both run before the next physics step and otherwise still use the old range.
             var laser = fcs.LaserOrigin;
-            var point = laser.position + laser.forward * distance;
-            if (fcs.StabsActive && fcs.CurrentStabMode == StabilizationMode.WorldPoint)
-                fcs.SetAimWorldPosition(point);
+            var origin = laser.position;
+            var direction = laser.forward;
             SetRange.Invoke(fcs, new object[] { fcs.TargetRange, false });
             if (fcs.StabsActive && fcs.CurrentStabMode == StabilizationMode.WorldPoint)
-                fcs.SetAimWorldPosition(point);
+            {
+                fcs.SetAimWorldPosition(origin + direction * fcs.CurrentRange);
+                control.RememberCommanderPoint();
+            }
+
             if (ModLog.Verbose)
                 ModLog.Trace("[B3A_LASE] accepted=" + distance.ToString("F1") + " fireControl=" + fcs.CurrentRange.ToString("F1"));
         }
@@ -72,14 +75,22 @@ namespace B3AMod
             var direction = fcs.AimWorldVector.sqrMagnitude > .5f ? fcs.AimWorldVector : reference.forward;
             SetRange.Invoke(fcs, new object[] { fcs.TargetRange, true });
             if (fcs.StabsActive && fcs.CurrentStabMode == StabilizationMode.WorldPoint)
+            {
                 fcs.SetAimWorldPosition(reference.position + direction * fcs.CurrentRange);
+                // Keep the fixed-range aim point world-locked after manual ranging. With
+                // UseDeltaD enabled GHPC otherwise falls back to vector stabilization and
+                // the "point stabilizer" quietly stops holding during vehicle movement.
+                if (fcs.UseDeltaD)
+                    SosnaManualRange.ActiveDeltaD.SetValue(fcs, true);
+                fcs.GetComponentInParent<SosnaFireControl>(true)?.RememberCommanderPoint();
+            }
         }
 
         internal static bool Cast(Ray ray, out RaycastHit hit, float distance, LayerMask mask, FireControlSystem fcs)
         {
             bool found = RaycastColliderUtils.Raycast(ray, out hit, distance, mask);
             var owner = fcs.GetComponentInParent<SosnaFireControl>(true);
-            if (owner == null || !owner.IsInstalled || !found)
+            if (owner == null || !owner.IsInstalled || owner.MainFireControl != fcs || !found)
                 return found;
             var vehicle = owner.GetComponent<GHPC.Vehicle.Vehicle>();
             if (!hit.collider.isTrigger && !IsOwn(hit.collider, owner, vehicle))

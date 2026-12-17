@@ -404,6 +404,14 @@ namespace B3AMod
             Ink = old;
         }
 
+        internal static void DrawRotatedImage(Texture texture, Rect rect, float angle)
+        {
+            var old = Ink;
+            Ink = Color.white;
+            Rotated(rect, texture, angle);
+            Ink = old;
+        }
+
         internal static void DrawScopeFrame(bool thermal)
         {
             if (!thermal)

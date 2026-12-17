@@ -1,6 +1,6 @@
 # T-72B3A 载具模组 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.18](https://github.com/kare984/GHPC-T72B3A/releases) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
+[English](README.md) · [下载 v0.2.34](https://github.com/kare984/GHPC-T72B3A/releases) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **T-72B3A** 为《Gunner, HEAT, PC!》（GHPC）新增了一辆可独立选择和驾驶的载具。模组由 **KARE** 出于个人游玩需求开发，包含重构的整车模型、可在内构视图中查看的内部组件、Sosna-U 昼间与热成像瞄具，以及自制的激光照射告警和竞技场-M 仪表。
 
@@ -12,12 +12,14 @@
 | :---: | :---: |
 | [![T-72B3A 在靶场开火的瞬间](docs/images/firing.jpg)](docs/images/firing.jpg) | [![开启内构视图后的 T-72B3A](docs/images/xray.jpg)](docs/images/xray.jpg) |
 
+按 C 使用 1A40 副镜，热成像视角下按 X 切换目标锁定。完整变更见[版本说明](CHANGELOG.md)。
+
 ## 安装
 
 测试环境为 Windows x64、GHPC `0.1.0-alpha+20261130.1` 和 MelonLoader `0.7.1 Open-Beta`。
 
 1. 为 GHPC 安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，然后退出游戏。
-2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases)，在 **Assets** 下下载 **`T-72B3A-0.2.18.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
+2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases)，在 **Assets** 下下载 **`T-72B3A-0.2.34.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
 3. 将安装包中的 `Mods` 文件夹解压至 `GHPC.exe` 所在的 `Gunner HEAT PC\Bin` 目录，与现有的 `Mods` 文件夹合并。
 4. 启动游戏，在载具选择界面选择 **T-72B3A**，或进入展示关卡查看车辆。
 

@@ -445,7 +445,8 @@ namespace B3AMod
 
                 ModLog.Trace("[FullSwap] stock material applied to " + repainted + " renderers");
                 ModLog.Trace("[FullSwap] stock shader=" + (stockMat.shader != null ? stockMat.shader.name : "null"));
-                ModLog.Trace("[FullSwap] stock tex=" + (stockMat.mainTexture != null ? stockMat.mainTexture.name : "null"));
+                var stockTexture = B3ANativeMaterial.BaseMap(stockMat);
+                ModLog.Trace("[FullSwap] stock tex=" + (stockTexture != null ? stockTexture.name : "null"));
             }
 
             // the model tracks never worked: drop them, the wheels are what we use
@@ -1406,8 +1407,9 @@ namespace B3AMod
                         // take every parameter the game shader expects (camo, lighting, wetness ...)
                         made.CopyPropertiesFromMaterial(stockMat);
                         // then put our own artwork on top
-                        if (cur.mainTexture != null && made.HasProperty("_MainTex"))
-                            made.SetTexture("_MainTex", cur.mainTexture);
+                        var baseMap = B3ANativeMaterial.BaseMap(cur);
+                        if (baseMap != null && made.HasProperty("_MainTex"))
+                            made.SetTexture("_MainTex", baseMap);
                         if (cur.HasProperty("_BumpMap") && made.HasProperty("_BumpMap"))
                             made.SetTexture("_BumpMap", cur.GetTexture("_BumpMap"));
                         cache[cur] = made;

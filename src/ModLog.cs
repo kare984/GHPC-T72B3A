@@ -91,7 +91,7 @@ namespace B3AMod
             )
                 if (msg.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
                     return true;
-            return msg.StartsWith("[UNIT]", StringComparison.Ordinal) || msg.StartsWith("[B3A_FIELD_KONTAKT]", StringComparison.Ordinal) || msg.StartsWith("[B3A_TEXTURES]", StringComparison.Ordinal) || msg.StartsWith("[B3A_ANTENNA] textured rig installed", StringComparison.Ordinal) || msg.StartsWith("[EXTERIOR_ARMOR]", StringComparison.Ordinal) || msg.StartsWith("[B3AINTERIOR] installed", StringComparison.Ordinal);
+            return msg.StartsWith("[UNIT]", StringComparison.Ordinal) || msg.StartsWith("[B3A_VISUALS]", StringComparison.Ordinal) || msg.StartsWith("[B3A_MENU]", StringComparison.Ordinal) || msg.StartsWith("[SOSNA", StringComparison.Ordinal) || msg.StartsWith("[SOSNARETICLE]", StringComparison.Ordinal) || msg.StartsWith("[B3A_FIELD_KONTAKT]", StringComparison.Ordinal) || msg.StartsWith("[B3A_TEXTURES]", StringComparison.Ordinal) || msg.StartsWith("[B3A_ANTENNA] textured rig installed", StringComparison.Ordinal) || msg.StartsWith("[EXTERIOR_ARMOR]", StringComparison.Ordinal) || msg.StartsWith("[B3AINTERIOR] installed", StringComparison.Ordinal);
         }
 
         /// <summary>Diagnostic tags that are only interesting while debugging. They stay OUT of the log file

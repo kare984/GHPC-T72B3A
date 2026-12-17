@@ -49,12 +49,12 @@ namespace B3AMod
                 var materials = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
                 foreach (var material in Resources.FindObjectsOfTypeAll<Material>())
                 {
-                    if (material == null)
+                    if (material == null || !B3ANativeMaterial.Usable(material.shader))
                         continue;
                     var key = material.name.Replace(" (Instance)", "");
                     if (!key.StartsWith("t_72", StringComparison.OrdinalIgnoreCase) && key != "headlight_glass" && key != "dynamic_glass_chrome")
                         continue;
-                    if (!materials.TryGetValue(key, out var prior) || prior.mainTexture == null && material.mainTexture != null)
+                    if (!materials.TryGetValue(key, out var prior) || B3ANativeMaterial.BaseMap(prior) == null && B3ANativeMaterial.BaseMap(material) != null)
                         materials[key] = material;
                 }
 

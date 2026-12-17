@@ -15,20 +15,26 @@ namespace B3AMod
         static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             var add = AccessTools.Method(typeof(Vector3), "op_Addition");
-            foreach (var instruction in instructions)
+            var multiply = AccessTools.Method(typeof(Vector3), "op_Multiply", new[] { typeof(float), typeof(Vector3) });
+            var forward = AccessTools.PropertyGetter(typeof(Transform), nameof(Transform.forward));
+            var muzzle = AccessTools.PropertyGetter(typeof(WeaponSystem), nameof(WeaponSystem.MuzzleIdentity));
+            var code = new List<CodeInstruction>(instructions);
+            // Only the sum constructed from the muzzle's forward vector is
+            // the shot velocity. Keep all unrelated vector arithmetic intact.
+            for (int i = 4; i < code.Count; ++i)
             {
-                if (!instruction.Calls(add))
-                {
-                    yield return instruction;
+                if (!code[i].Calls(add) || !code[i - 1].IsLdloc() || !code[i - 2].Calls(multiply) || !code[i - 3].Calls(forward) || !code[i - 4].Calls(muzzle))
                     continue;
-                }
-
                 var weapon = new CodeInstruction(OpCodes.Ldarg_0);
-                weapon.labels.AddRange(instruction.labels);
-                weapon.blocks.AddRange(instruction.blocks);
-                yield return weapon;
-                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(SosnaLaunch), nameof(LaunchVelocity)));
+                weapon.labels.AddRange(code[i].labels);
+                weapon.blocks.AddRange(code[i].blocks);
+                code[i] = weapon;
+                code.Insert(i + 1, new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(SosnaLaunch), nameof(LaunchVelocity))));
+                return code;
             }
+
+            ModLog.Info("[SOSNA_SHOT] native launch pattern unavailable, keeping GHPC defaults");
+            return code;
         }
 
         static Vector3 LaunchVelocity(Vector3 boreVelocity, Vector3 chassisVelocity, WeaponSystem weapon)
@@ -38,22 +44,34 @@ namespace B3AMod
                 return native;
             var player = PlayerInput.Instance?.CurrentPlayerUnit;
             var control = player != null ? player.GetComponent<SosnaFireControl>() : null;
-            if (control == null || !control.IsInstalled || control.MainFireControl != weapon.FCS || !control.IsGunnerOpticActive || weapon.FCS.FiringBlocked || weapon.MuzzleIdentity == null)
+            if (control == null || !control.IsInstalled || control.MainFireControl != weapon.FCS || !control.IsFiringSightActive || weapon.FCS.FiringBlocked || weapon.FCS.FcsFault || weapon.MuzzleIdentity == null)
                 return native;
             var system = weapon.FCS;
             var ammo = weapon.Feed.AmmoTypeInBreech;
             if (ammo == null || ammo.Caliber < 100 || ammo.Guidance != AmmoType.GuidanceType.Unguided || !system.StabsActive || system.CurrentStabMode != StabilizationMode.WorldPoint || !system.SuperelevateWeapon || system.IsInManualMode)
                 return native;
             var gun = control.MainGunPlatform;
-            if (gun == null || gun.DegreesOffset > .15f || Vector3.Angle(boreVelocity, system.CompensatedWeaponAimPoint(system.SuperleadWeapon) - weapon.MuzzleIdentity.position) > .25f)
+            if (gun == null || gun.DegreesOffset > .15f)
+                return native;
+            var muzzle = weapon.MuzzleIdentity.position;
+            var solution = system.CompensatedWeaponAimPoint(system.SuperleadWeapon);
+            if (Vector3.Angle(boreVelocity, solution - muzzle) > .25f)
                 return native;
             // Remove the table's drop from the native world-point solution.
             // Its remaining offset carries the native tracking correction.
             // Inertial compensation is solved directly with launch velocity.
-            var muzzle = weapon.MuzzleIdentity.position;
-            var target = system.CompensatedWeaponAimPoint(system.SuperleadWeapon) - Vector3.up * system.GetFallOfShotDistance();
-            if (system.SuperleadWeapon && system.InertialCompensation && system.Chassis != null && system.CurrentAmmoType != null && !system.CurrentAmmoType.NoLeadCompensation)
-                target += system.Chassis.Velocity * BallisticComputerRepository.Instance.GetFlightTime(system.CurrentAmmoType, system.CurrentRange);
+            var target = solution - Vector3.up * system.GetFallOfShotDistance();
+            if (system.SuperleadWeapon && system.CurrentAmmoType != null && !system.CurrentAmmoType.NoLeadCompensation)
+            {
+                // The lock hook supplies a relative offset even when GHPC's
+                // InertialCompensation flag is off. Undo just its own-motion
+                // term before Solve accounts for the game's inherited velocity.
+                if (control.TryGetLockMotion(out var motion))
+                    target += motion;
+                else if (system.InertialCompensation && system.Chassis != null)
+                    target += system.Chassis.Velocity * BallisticComputerRepository.Instance.GetFlightTime(system.CurrentAmmoType, system.CurrentRange);
+            }
+
             return Solve(ammo, muzzle, target, boreVelocity, chassisVelocity);
         }
 

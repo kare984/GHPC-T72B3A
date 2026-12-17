@@ -26,7 +26,7 @@ namespace B3AMod
         {
             bool xray = AarController.ShowXray;
             bool inAar = AarController.InAar;
-            bool show = xray; // Supports the installed live-driving XrayInterior mod as well as AAR.
+            bool show = xray && B3AXrayDisplay.Full;
             if (!logged)
             {
                 logged = true;

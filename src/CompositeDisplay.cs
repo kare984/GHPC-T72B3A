@@ -95,7 +95,7 @@ namespace B3AMod
 
             if (display == null)
                 return;
-            bool show = AarController.ShowXray || AarController.InAar;
+            bool show = AarController.InAar || (AarController.ShowXray && B3AXrayDisplay.Full);
             display.forceRenderingOff = !show;
             display.enabled = show;
         }

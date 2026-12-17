@@ -20,6 +20,8 @@ namespace B3AMod
         float born;
         B3AVehicleSettings settings;
         internal bool TurretRelikt => settings != null && settings.turretRelikt;
+        internal bool Ready => done;
+        internal string FieldPreset => settings?.fieldKontakt;
 
         internal static void Arm(Vehicle v)
         {
@@ -93,9 +95,10 @@ namespace B3AMod
                             if (mats[i] != null)
                             {
                                 var source = B3ANativeMaterial.Convert(mats[i], v.transform);
-                                var copy = new Material(Shader.Find(source.shader.name) ?? Shader.Find("Standard"));
-                                copy.CopyPropertiesFromMaterial(source);
-                                copy.name = source.name;
+                                var copy = new Material(source)
+                                {
+                                    name = source.name
+                                };
                                 root.GetComponent<B3AOptionalPiece>().Materials.Add(copy);
                                 mats[i] = copy;
                             }

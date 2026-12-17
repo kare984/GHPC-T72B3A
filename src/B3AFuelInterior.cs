@@ -219,11 +219,12 @@ namespace B3AMod
         {
             if (renderers == null)
                 renderers = GetComponentsInChildren<Renderer>(true);
+            bool show = AarController.ShowXray && B3AXrayDisplay.Full;
             foreach (var r in renderers)
                 if (r != null)
                 {
-                    r.enabled = AarController.ShowXray;
-                    r.forceRenderingOff = !AarController.ShowXray;
+                    r.enabled = show;
+                    r.forceRenderingOff = !show;
                 }
         }
     }

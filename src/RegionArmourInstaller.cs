@@ -10,7 +10,7 @@ namespace B3AMod
     /// <summary>
     /// Registers our 11 armour pieces exactly the way the T-90M mod does:
     ///   A. the armour needs a material codex (ArmorCodexScriptable) in _armorType
-    ///   B. the pieces follow the rig bones
+    ///   B. the pieces are parented onto the rig bones with Followers.PlaceOnBone
     ///   C. the vanilla armour nodes are switched off by name after the model swap
     /// </summary>
     internal static class RegionArmourInstaller

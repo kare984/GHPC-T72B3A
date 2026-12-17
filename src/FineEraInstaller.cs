@@ -166,7 +166,7 @@ namespace B3AMod
                 if (m != null && m.name.StartsWith("t_72", StringComparison.OrdinalIgnoreCase))
                 {
                     string key = m.name.Replace(" (Instance)", "");
-                    if (!materials.ContainsKey(key) || m.mainTexture != null)
+                    if (B3ANativeMaterial.Usable(m.shader) && (!materials.ContainsKey(key) || B3ANativeMaterial.BaseMap(m) != null))
                         materials[key] = m;
                 }
 
@@ -524,8 +524,9 @@ namespace B3AMod
             bool showShell = !xray && !Armor.IsDetonated;
             Shell.enabled = showShell;
             Shell.forceRenderingOff = !showShell;
-            innerXray.enabled = xray;
-            innerXray.forceRenderingOff = !xray;
+            bool showInterior = xray && B3AXrayDisplay.Full;
+            innerXray.enabled = showInterior;
+            innerXray.forceRenderingOff = !showInterior;
         }
     }
 

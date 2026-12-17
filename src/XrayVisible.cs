@@ -38,7 +38,7 @@ namespace B3AMod
                 }
             }
 
-            Set(on);
+            Set(on && B3AXrayDisplay.Full);
         }
 
         void Resolve()

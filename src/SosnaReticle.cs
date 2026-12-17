@@ -50,7 +50,7 @@ namespace B3AMod
             }
         }
 
-        internal static ReticleSO Build(string path, bool thermal, ReticleSO fontHost)
+        internal static ReticleSO Build(string path, bool thermal, ReticleSO fontHost, bool skipMoving = false, string name = null, bool movingOnly = false)
         {
             string raw = File.ReadAllText(path);
             // The source's animated 0000 glyphs are replaced by the actual game
@@ -65,8 +65,11 @@ namespace B3AMod
             raw = Regex.Replace(raw, @"/\*.*?\*/", "", RegexOptions.Singleline);
             raw = Regex.Replace(raw, @"//[^\r\n]*", "");
             float factor = thermal ? 1f : Mathf.PI / 3f;
+            var thousandth = Regex.Match(raw, @"thousandth:t\s*=\s*([^\r\n;]+)");
+            if (thousandth.Success && thousandth.Groups[1].Value.IndexOf("real", StringComparison.OrdinalIgnoreCase) >= 0)
+                factor = 1f;
             var tree = ScriptableObject.CreateInstance<ReticleSO>();
-            tree.name = thermal ? "B3A_Sosna_TV_nofov" : "B3A_Sosna_day_NOFOV";
+            tree.name = name ?? (thermal ? "B3A_Sosna_TV_nofov" : "B3A_Sosna_day_NOFOV");
             tree.lights.Add(new ReticleTree.Light { type = ReticleTree.Light.Type.Powered, color = new RGB(1, 1, 1) });
             tree.lights.Add(new ReticleTree.Light { type = ReticleTree.Light.Type.NightIllumination, color = new RGB(1, 0, 0) });
             var plane = new ReticleTree.FocalPlane(thermal ? ReticleTree.FocalPlane.Type.Second : ReticleTree.FocalPlane.Type.First)
@@ -102,17 +105,36 @@ namespace B3AMod
                 group.elements.Add(stroke);
             };
             int unsupportedText = 0;
+            bool wtMode = skipMoving || movingOnly;
+            // The screen reticle raster is written top-down into a Texture2D whose
+            // pixel row 0 is the bottom row, so the final image is vertically
+            // flipped once. WT sight files are already y-down, so do not flip here
+            // a second time (doing so turned the whole 1A40 reticle upside down).
+            float ys = 1f;
             foreach (Match m in Regex.Matches(raw, @"\b(line|quad|circle|text)\s*\{([^{}]*)\}", RegexOptions.Singleline | RegexOptions.IgnoreCase))
             {
                 string body = m.Groups[2].Value;
-                if (!Regex.IsMatch(body, @"thousandth:b\s*=\s*yes", RegexOptions.IgnoreCase))
+                bool thousandthFlag = Regex.IsMatch(body, @"thousandth:b\s*=\s*yes", RegexOptions.IgnoreCase) || (wtMode && Regex.IsMatch(body, @"thousandth:b\s*=\s*true", RegexOptions.IgnoreCase));
+                if (!thousandthFlag)
+                    continue;
+                bool moving = Regex.IsMatch(body, @"move:b\s*=\s*yes", RegexOptions.IgnoreCase);
+                if (skipMoving && moving && !movingOnly)
+                    continue;
+                if (movingOnly && !moving)
                     continue;
                 string kind = m.Groups[1].Value.ToLowerInvariant();
+                // War Thunder uses quads as filled masks; the screen-overlay
+                // renderer only draws strokes, and one 58 mrad quad becomes a
+                // giant blob, so backup reticles keep strokes only.
+                if (wtMode && kind == "quad")
+                    continue;
+                if (movingOnly && kind != "line")
+                    continue;
                 if (kind == "line")
                 {
                     var v = Values(body, "line", 4);
                     if (v != null)
-                        line(new Vector2(v[0], v[1]) * factor, new Vector2(v[2], v[3]) * factor, .10f);
+                        line(new Vector2(v[0], v[1] * ys) * factor, new Vector2(v[2], v[3] * ys) * factor, movingOnly ? .13f : .10f);
                 }
                 else if (kind == "quad")
                 {
@@ -137,13 +159,13 @@ namespace B3AMod
                     var arc = Values(body, "segment", 2);
                     if (p == null || arc == null)
                         continue;
-                    var centre = new Vector2(p[0], p[1]) * factor;
+                    var centre = new Vector2(p[0] * factor, p[1] * factor * ys);
                     float radius = Scalar(body, "diameter", 0) * .5f * factor;
                     int steps = Mathf.Max(3, Mathf.CeilToInt(Mathf.Abs(arc[1] - arc[0]) / 6));
                     for (int j = 0; j < steps; j++)
                     {
                         float x = Mathf.Lerp(arc[0], arc[1], j / (float)steps) * Mathf.Deg2Rad, y = Mathf.Lerp(arc[0], arc[1], (j + 1) / (float)steps) * Mathf.Deg2Rad;
-                        line(centre + new Vector2(Mathf.Cos(x), Mathf.Sin(x)) * radius, centre + new Vector2(Mathf.Cos(y), Mathf.Sin(y)) * radius, Mathf.Max(.08f, Scalar(body, "size", 1) * .1f));
+                        line(centre + new Vector2(Mathf.Cos(x), Mathf.Sin(x)) * radius, centre + new Vector2(Mathf.Cos(y), Mathf.Sin(y)) * radius, wtMode ? .10f : Mathf.Max(.08f, Scalar(body, "size", 1) * .1f));
                     }
                 }
                 else
@@ -153,6 +175,8 @@ namespace B3AMod
                     if (!value.Success || p == null || font == null)
                         continue;
                     string content = value.Groups[1].Success ? value.Groups[1].Value : value.Groups[2].Value.Trim();
+                    if (wtMode && content.IndexOf('〇') >= 0)
+                        continue;
                     if (content.IndexOfAny(new[] { '〓', '━', '█' }) >= 0)
                         continue;
                     bool hasGlyphs = true;
@@ -165,11 +189,11 @@ namespace B3AMod
                         continue;
                     }
 
-                    var text = new ReticleTree.Text(new Vector2(p[0], p[1]) * factor, 0, content, Scalar(body, "size", 1), TextAlignmentOptions.Center, group)
+                    var text = new ReticleTree.Text(new Vector2(p[0] * factor, p[1] * factor * ys), 0, content, Scalar(body, "size", 1), TextAlignmentOptions.Center, group)
                     {
                         font = font
                     };
-                    text.position = new ReticleTree.Position(p[0] * factor, p[1] * factor, AngularLength.AngularUnit.MRAD);
+                    text.position = new ReticleTree.Position(p[0] * factor, p[1] * factor * ys, AngularLength.AngularUnit.MRAD);
                     text.visualType = thermal ? ReticleTree.VisualElement.Type.ReflectedAdditive : ReticleTree.VisualElement.Type.Painted;
                     text.illumination = thermal ? ReticleTree.Light.Type.Powered : ReticleTree.Light.Type.None;
                     group.elements.Add(text);

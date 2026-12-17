@@ -693,9 +693,10 @@ namespace B3AMod
                 classified = true;
             }
 
+            bool show = AarController.ShowXray && B3AXrayDisplay.Full;
             foreach (var r in renderers)
                 if (r != null)
-                    r.enabled = AarController.ShowXray;
+                    r.enabled = show;
         }
     }
 

@@ -56,7 +56,7 @@ namespace B3AMod
         internal static Texture For(Material source)
         {
             string key = source.name.Replace(" (Instance)", "").Replace("(Clone)", "").Trim();
-            return maps.TryGetValue(key, out var value) && value != null ? value : source.GetTexture("_DetailMask");
+            return maps.TryGetValue(key, out var value) && value != null ? value : source.HasProperty("_DetailMask") ? source.GetTexture("_DetailMask") : null;
         }
     }
 }

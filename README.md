@@ -1,6 +1,6 @@
 # T-72B3A for Gunner, HEAT, PC!
 
-[简体中文](README.zh-CN.md) · [Download v0.2.18](https://github.com/kare984/GHPC-T72B3A/releases) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
+[简体中文](README.zh-CN.md) · [Download v0.2.34](https://github.com/kare984/GHPC-T72B3A/releases) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **T-72B3A** adds a standalone, playable vehicle to *Gunner, HEAT, PC!* (GHPC). Developed by **KARE** for personal play, the mod includes a rebuilt vehicle model, a detailed interior visible in X-ray view, Sosna-U day and thermal sights, and custom laser warning and Arena-M displays.
 
@@ -12,12 +12,14 @@ The T-72B3A is available in the vehicle selector. The showcase adds one vehicle 
 | :---: | :---: |
 | [![T-72B3A firing on the training range](docs/images/firing.jpg)](docs/images/firing.jpg) | [![T-72B3A with the in-game X-ray overlay enabled](docs/images/xray.jpg)](docs/images/xray.jpg) |
 
+Press C to use the 1A40 backup sight. In thermal view, press X to toggle target tracking. Full changes are listed in the [release notes](CHANGELOG.md).
+
 ## Installation
 
 Tested on Windows x64 with GHPC `0.1.0-alpha+20261130.1` and MelonLoader `0.7.1 Open-Beta`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC and close the game.
-2. Download **`T-72B3A-0.2.18.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases). GitHub's `Source code` archives omit the runtime assets.
+2. Download **`T-72B3A-0.2.34.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases). GitHub's `Source code` archives omit the runtime assets.
 3. Extract the `Mods` folder into `Gunner HEAT PC\Bin`, alongside `GHPC.exe`. Merge with the existing `Mods` folder.
 4. Launch GHPC and select **T-72B3A** or open the vehicle showcase.
 

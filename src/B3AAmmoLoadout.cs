@@ -44,7 +44,7 @@ namespace B3AMod
 
             try
             {
-                Install(B3AAmmoSettings.Read());
+                Install(B3AAmmoSettings.Read(GetComponent<Unit>()));
                 done = true;
             }
             catch (Exception e)

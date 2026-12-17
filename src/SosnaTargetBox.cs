@@ -1,5 +1,8 @@
 using System;
+using System.Reflection;
+using GHPC;
 using GHPC.Vehicle;
+using HarmonyLib;
 using UnityEngine;
 
 namespace B3AMod
@@ -7,9 +10,6 @@ namespace B3AMod
     // A sight candidate only: no lock state, persistent tracking or auto aim.
     internal sealed class SosnaTargetBox
     {
-        readonly RaycastHit[] hits = new RaycastHit[128];
-        static readonly Comparison<RaycastHit> Nearer = (a, b) => a.distance.CompareTo(b.distance);
-        static readonly System.Collections.Generic.Comparer<RaycastHit> HitOrder = System.Collections.Generic.Comparer<RaycastHit>.Create(Nearer);
         internal Vehicle Candidate { get; private set; }
 
         float nextScan;
@@ -19,56 +19,239 @@ namespace B3AMod
             nextScan = 0;
         }
 
-        internal void Scan(Camera camera, Vehicle owner)
+        internal Vehicle Acquire(Camera camera, Vehicle owner)
         {
-            if (Time.unscaledTime < nextScan)
-                return;
-            nextScan = Time.unscaledTime + .05f;
-            Candidate = null;
-            int count = Physics.RaycastNonAlloc(camera.ViewportPointToRay(new Vector3(.5f, .5f, 0)), hits, 6000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            // A saturated buffer cannot prove line of sight.
-            if (count == hits.Length)
-                return;
-            Array.Sort(hits, 0, count, HitOrder);
-            for (int i = 0; i < count; i++)
-            {
-                var collider = hits[i].collider;
-                if (collider == null)
-                    continue;
-                var vehicle = collider.GetComponentInParent<Vehicle>();
-                if (vehicle == owner)
-                    continue;
-                if (vehicle != null && vehicle.Allegiance != GHPC.Faction.Neutral && vehicle.Allegiance != owner.Allegiance && !vehicle.Neutralized)
-                    Candidate = vehicle;
-                break; // Terrain, buildings and friendlies occlude enemies too.
-            }
+            Scan(camera, owner, true);
+            return Candidate;
         }
 
-        internal bool ScreenBounds(Camera camera, out Rect rect)
+        // Armour plates (ours and GHPC's stock LateFollow armour) are detached
+        // from the Vehicle hierarchy by design. A lock ray that hits such a
+        // plate must still resolve to its owning vehicle, otherwise the target
+        // becomes un-lockable from the front even with a clear view.
+        Collider ownerCacheCollider;
+        Vehicle ownerCacheVehicle;
+        float ownerCacheUntil;
+        Vehicle OwnerOf(Collider c)
         {
-            rect = default(Rect);
-            if (Candidate == null || Candidate.Neutralized)
-                return false;
-            Bounds bounds = default(Bounds);
-            bool found = false;
-            foreach (var renderer in Candidate.GetComponentsInChildren<Renderer>())
+            if (c == null)
+                return null;
+            if (c == ownerCacheCollider && Time.unscaledTime < ownerCacheUntil)
+                return ownerCacheVehicle;
+            var v = ResolveOwner(c);
+            ownerCacheCollider = c;
+            ownerCacheVehicle = v;
+            ownerCacheUntil = Time.unscaledTime + 1f;
+            return v;
+        }
+
+        Vehicle ResolveOwner(Collider c)
+        {
+            var v = c.GetComponentInParent<Vehicle>();
+            if (v != null)
+                return v;
+            foreach (var a in c.GetComponentsInParent<UniformArmor>(true))
+                if (a != null && a.Unit is Vehicle uv)
+                    return uv;
+            foreach (var a in c.GetComponentsInParent<VariableArmor>(true))
+                if (a != null && a.Unit is Vehicle vv)
+                    return vv;
+            var af = c.GetComponentInParent<ArmorFollower>();
+            if (af != null)
             {
-                if (!(renderer is MeshRenderer) && !(renderer is SkinnedMeshRenderer))
+                var t = af.posTarget != null ? af.posTarget : af.rotTarget;
+                if (t != null)
+                {
+                    v = t.GetComponentInParent<Vehicle>();
+                    if (v != null)
+                        return v;
+                }
+            }
+
+            var lft = AccessTools.TypeByName("GHPC.Utility.LateFollow");
+            if (lft != null)
+            {
+                var f = lft.GetField("ParentUnit", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (f != null)
+                    foreach (var lf in c.GetComponentsInParent(lft, true))
+                        if (f.GetValue(lf)is Vehicle lv)
+                            return lv;
+            }
+
+            return null;
+        }
+
+        static bool IsEnemy(Vehicle v, Vehicle owner) => v != null && v != owner && v.Allegiance != GHPC.Faction.Neutral && v.Allegiance != owner.Allegiance && !v.Neutralized;
+        // The old RaycastNonAlloc(128) silently rejected a lock when the ray
+        // crossed more than 128 colliders. Normal candidate scanning is now a
+        // single closest-hit ray (cheap); the 5x5 acquisition gate is only
+        // cast when X is actually pressed.
+        internal void Scan(Camera camera, Vehicle owner, bool force = false)
+        {
+            if (!force && Time.unscaledTime < nextScan)
+                return;
+            nextScan = Time.unscaledTime + .1f;
+            Candidate = null;
+            if (camera == null || owner == null)
+                return;
+            if (!force)
+            {
+                if (Physics.Raycast(camera.ViewportPointToRay(new Vector3(.5f, .5f, 0)), out var hit, 6000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    var v = OwnerOf(hit.collider);
+                    if (IsEnemy(v, owner))
+                        Candidate = v;
+                }
+
+                return;
+            }
+
+            float radius = Screen.height * .012f;
+            Vehicle best = null;
+            float bestScore = float.MaxValue;
+            for (int iy = -1; iy <= 1; iy++)
+                for (int ix = -1; ix <= 1; ix++)
+                {
+                    float px = ix * radius, py = iy * radius;
+                    var viewport = new Vector3(.5f + px / Screen.width, .5f + py / Screen.height, 0f);
+                    if (!Physics.Raycast(camera.ViewportPointToRay(viewport), out var hit, 6000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        continue;
+                    var collider = hit.collider;
+                    if (collider == null)
+                        continue;
+                    var vehicle = OwnerOf(collider);
+                    if (!IsEnemy(vehicle, owner))
+                        continue;
+                    float score = ix * ix + iy * iy;
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        best = vehicle;
+                    }
+                }
+
+            Candidate = best;
+        }
+
+        internal string CenterHitInfo(Camera camera, Vehicle owner)
+        {
+            if (camera == null)
+                return "noCamera";
+            if (!Physics.Raycast(camera.ViewportPointToRay(new Vector3(.5f, .5f, 0)), out var hit, 6000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return "noHit";
+            var v = OwnerOf(hit.collider);
+            return hit.collider.name + "/" + (v == null ? "noVehicle" : v.name) + " d=" + hit.distance.ToString("F0");
+        }
+
+        internal bool ScreenBounds(Camera camera, out Rect rect) => BoundsFor(Candidate, camera, out rect);
+        Renderer[] eligibleRenderers;
+        Vehicle rendererCacheTarget;
+        float rendererCacheNext;
+        Vehicle poseTarget;
+        Transform poseRoot;
+        Vector3 poseCenterLocal, poseExtents;
+        float poseNext;
+        bool poseValid;
+        void RefreshRendererCache(Vehicle target)
+        {
+            var all = target.GetComponentsInChildren<Renderer>();
+            var list = new System.Collections.Generic.List<Renderer>(all.Length);
+            for (int i = 0; i < all.Length; i++)
+            {
+                var r = all[i];
+                if (r == null)
+                    continue;
+                if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer))
+                    continue;
+                if (r.GetComponentInParent<Reticle.ReticleMesh>() != null)
+                    continue;
+                list.Add(r);
+            }
+
+            eligibleRenderers = list.ToArray();
+            rendererCacheTarget = target;
+            rendererCacheNext = Time.unscaledTime + 2f;
+        }
+
+        // The renderer bounds only need to be sampled a few times per second.
+        // Between samples track the cached centre through the vehicle root so
+        // aiming/lead stays smooth without walking every Renderer each frame.
+        void RefreshPose(Vehicle target)
+        {
+            if (poseTarget == target && Time.unscaledTime < poseNext)
+                return;
+            if (eligibleRenderers == null || rendererCacheTarget != target || Time.unscaledTime >= rendererCacheNext)
+                RefreshRendererCache(target);
+            Bounds b = default(Bounds);
+            bool found = false;
+            for (int i = 0; i < eligibleRenderers.Length; i++)
+            {
+                var renderer = eligibleRenderers[i];
+                if (renderer == null)
                     continue;
                 if (!renderer.enabled || renderer.forceRenderingOff || renderer.bounds.size.sqrMagnitude > 900f)
                     continue;
-                if (renderer.GetComponentInParent<Reticle.ReticleMesh>() != null)
-                    continue;
                 if (!found)
                 {
-                    bounds = renderer.bounds;
+                    b = renderer.bounds;
                     found = true;
                 }
                 else
-                    bounds.Encapsulate(renderer.bounds);
+                    b.Encapsulate(renderer.bounds);
             }
 
-            if (!found)
+            bool had = poseTarget == target && poseValid && poseRoot != null;
+            poseRoot = target.transform;
+            if (found && poseRoot != null)
+            {
+                var sampled = poseRoot.InverseTransformPoint(b.center);
+                if (had)
+                {
+                    // Blend the sampled pose instead of snapping: the box/aim
+                    // centre then follows the target without 5 Hz jumps.
+                    poseCenterLocal = Vector3.Lerp(poseCenterLocal, sampled, .45f);
+                    poseExtents = Vector3.Lerp(poseExtents, b.extents, .45f);
+                }
+                else
+                {
+                    poseCenterLocal = sampled;
+                    poseExtents = b.extents;
+                }
+            }
+
+            poseTarget = target;
+            poseValid = found;
+            poseNext = Time.unscaledTime + .2f;
+        }
+
+        internal bool WorldBounds(Vehicle target, out Bounds bounds)
+        {
+            bounds = default(Bounds);
+            if (target == null || target.Neutralized)
+                return false;
+            RefreshPose(target);
+            if (!poseValid || poseRoot == null)
+                return false;
+            bounds = new Bounds(poseRoot.TransformPoint(poseCenterLocal), poseExtents);
+            return true;
+        }
+
+        internal bool WorldCenter(Vehicle target, out Vector3 center)
+        {
+            center = Vector3.zero;
+            if (target == null || target.Neutralized)
+                return false;
+            RefreshPose(target);
+            if (!poseValid || poseRoot == null)
+                return false;
+            center = poseRoot.TransformPoint(poseCenterLocal);
+            return true;
+        }
+
+        internal bool BoundsFor(Vehicle target, Camera camera, out Rect rect)
+        {
+            rect = default(Rect);
+            if (!WorldBounds(target, out var bounds))
                 return false;
             Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity), max = -min;
             for (int i = 0; i < 8; i++)

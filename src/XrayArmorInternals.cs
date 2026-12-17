@@ -47,7 +47,7 @@ namespace B3AMod
             bool want = false;
             try
             {
-                want = GHPC.AarController.ShowXray;
+                want = GHPC.AarController.ShowXray && B3AXrayDisplay.Full;
             }
             catch
             {

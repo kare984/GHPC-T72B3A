@@ -54,6 +54,7 @@ namespace B3AMod
             "3OF26_AINET按当前火控测距设定定时空爆；无有效测距时使用碰炸，不是感应近炸。性能采用游戏近似参数。"
         };
         internal static B3AAmmoSettings Read() => B3APlayerPreferences.Ammo();
+        internal static B3AAmmoSettings Read(GHPC.Unit context) => B3AMissionMenu.ForCurrentMission(context, Read());
         internal B3AAmmoEntry[] Resolve(out bool fallback)
         {
             fallback = false;

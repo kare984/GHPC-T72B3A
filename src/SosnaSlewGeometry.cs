@@ -12,7 +12,7 @@ namespace B3AMod
         static void Postfix(FireControlSystem __instance, ref Vector3 __result)
         {
             var owner = __instance.GetComponentInParent<SosnaFireControl>(true);
-            if (owner == null || !owner.IsInstalled || __instance.CurrentRange <= 0)
+            if (owner == null || !owner.IsInstalled || owner.MainFireControl != __instance || __instance.CurrentRange <= 0)
                 return;
             if (FixParallax == null || !(bool)FixParallax.GetValue(__instance))
                 return;

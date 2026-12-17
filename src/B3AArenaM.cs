@@ -29,12 +29,13 @@ namespace B3AMod
         {
             if (visual == null)
                 visual = GetComponent<Renderer>();
-            if (visual != null)
-            {
-                visual.enabled = !Spent;
-                visual.forceRenderingOff = Spent;
-                visual.gameObject.layer = AarController.ShowXray ? 15 : 0;
-            }
+            if (visual == null)
+                return;
+            bool xray = AarController.ShowXray;
+            bool hide = Spent || (xray && !B3AXrayDisplay.Full);
+            visual.enabled = !hide;
+            visual.forceRenderingOff = hide;
+            visual.gameObject.layer = xray ? 15 : 0;
         }
 
         internal void Spend()

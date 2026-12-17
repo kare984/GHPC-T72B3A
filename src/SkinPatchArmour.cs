@@ -488,7 +488,7 @@ namespace B3AMod
                     if (!debtLogged && r0 != null && r0.sharedMaterial != null && r0.sharedMaterial.name.ToUpperInvariant().Contains("DEBUG"))
                     {
                         debtLogged = true;
-                        ModLog.Info("[DEBT] skin piece uses debug material '" + r0.sharedMaterial.name + "' - remove the debug material before release");
+                        ModLog.Info("[DEBT] skin piece uses debug material '" + r0.sharedMaterial.name + "' - must be cleared before any release build (see STATE/闂傚倸鍊搁崐鎼佸磹妞嬪海鐭嗗〒姘ｅ亾妤犵偛顦甸弫鎾绘偐閸愯弓鐢婚梺鍝勵槸閻楀啴寮插☉姘偨闁靛牆顦伴悡鐔兼煥濠靛棙鍣烘繝鈧悧鍫涗簻闁归偊浜為惌娆撴煛瀹€瀣М妤犵偛娲、妤呭磼濞嗘垿鈹忛梻浣筋嚙鐎涒晝鍠婂鍛殕闁归棿绀佺粻鏍ㄤ繆閵堝倸浜鹃梺瀹犳椤︻垶鍩㈠澶嬫優妞ゆ劑鍨绘导宀勬⒑?20261108.md in the mailbox)");
                     }
 
                     const bool ShowSkinPieces = true;
@@ -667,7 +667,7 @@ namespace B3AMod
                 string n = r.sharedMaterial.name.ToLowerInvariant();
                 if (n.Contains("camo") && !n.Contains("debug"))
                 {
-                    // The community T-90A mod builds a *new* Material from the host vehicle's shader template
+                    // 02:05 RESEARCH 539: the community T-90A mod builds a *new* Material from the host vehicle's shader template
                     // (VehiclePaint.cs:39-61) instead of reusing a shared one. Do the same so the skin gets the camo albedo.
                     if (skinMatCache == null)
                     {

@@ -16,6 +16,7 @@
   <ItemGroup>
     <Compile Include="src\*.cs" />
     <EmbeddedResource Include="src\TurretSkins.bytes" LogicalName="B3A.TurretSkins" />
+    <EmbeddedResource Include="src\BackupFrame.png" LogicalName="B3A.BackupFrame.png" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 

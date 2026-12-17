@@ -14,6 +14,8 @@ namespace B3AMod
         readonly List<Text> labels = new List<Text>();
         Canvas canvas;
         Font font;
+        internal B3AScopeBookmark Bookmark { get; } = new B3AScopeBookmark();
+
         internal static bool CanShow(PlayerInput input) => !WorldScript.HideHud && (input == null || (!input.IsMapActive && !input.SuspendCameraInputs && (input.MenuController == null || !input.MenuController.HasActiveMenu)));
         internal void Begin()
         {
@@ -101,6 +103,7 @@ namespace B3AMod
 
         internal void Hide()
         {
+            Bookmark.Clear();
             if (canvas != null)
                 canvas.enabled = false;
         }

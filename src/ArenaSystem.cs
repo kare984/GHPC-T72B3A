@@ -1206,7 +1206,7 @@ namespace B3AMod
         {
             if (mat == null)
                 return new Color(0.17f, 0.20f, 0.12f);
-            Texture tex = mat.mainTexture;
+            Texture tex = B3ANativeMaterial.BaseMap(mat);
             if (tex == null && mat.HasProperty("_BaseMap"))
                 tex = mat.GetTexture("_BaseMap");
             if (tex == null)
@@ -1292,7 +1292,7 @@ namespace B3AMod
                 var runtimeShader = Shader.Find("Standard");
                 var srcRend = instance.GetComponentInChildren<Renderer>(true);
                 var srcMat = srcRend != null ? srcRend.sharedMaterial : null;
-                Texture albedo = srcMat != null ? srcMat.mainTexture : null;
+                Texture albedo = B3ANativeMaterial.BaseMap(srcMat);
                 Texture bump = srcMat != null && srcMat.HasProperty("_BumpMap") ? srcMat.GetTexture("_BumpMap") : null;
                 if (runtimeShader != null && (albedo != null || bump != null))
                 {

@@ -12,6 +12,7 @@ namespace B3AMod
     internal static class B3APlayerPreferences
     {
         static MelonPreferences_Category category;
+        static MelonPreferences_Entry<bool> fullInterior;
         static readonly Dictionary<string, MelonPreferences_Entry> entries = new Dictionary<string, MelonPreferences_Entry>();
         static readonly string[] ammoIds =
         {
@@ -116,6 +117,12 @@ namespace B3AMod
             }
 
             Add("Mission T-72 Replacement Chance (%)", 0, "任务中每辆原版T-72M/T-72M1独立抽取一次：0不替换，100全部替换，50各有一半概率。展示关卡保留原车，额外独立生成T-72B3A。仅影响之后生成的载具或新进入的任务。");
+            Add("Full X-Ray Interior", true, "本车驾驶时按 X 光键，true 显示完整内构，false 仅显示弹药。保留其他载具和战后回放的显示设置。");
+            fullInterior = (MelonPreferences_Entry<bool>)entries["Full X-Ray Interior"];
+            Add("Summer Camouflage Net", true, "春夏伪装网，仅作外观装饰。更改后对新生成的载具生效。");
+            Add("Net Style", "Leaf", "Leaf 镂空网，Cloak 披风。更改后对新生成的载具生效。");
+            Add("Net Coverage", "High", "伪装网覆盖范围：Light 轻度，Standard 标准，High 高覆盖。更改后对新生成的载具生效。");
+            Add("Net Inertia", true, "车辆起步、制动和转向时网边的惯性摆动。关闭后仍保留开火及附近冲击特效。");
             Add("Side Protection Kit", v.sideProtection, "侧裙外加软包化石及侧后/车尾格栅；保留硬质内层。与前部套件独立，可同时开启；仅影响新生成载具。");
             Add("Turret Front Relikt", v.turretRelikt, "新生成载具使用炮塔正面化石套件。关闭时保留接触五，顶甲及车体套件独立。");
             Add("Front Protection Kit", v.frontProtection, "首上化石及首下接触1套件；仅影响新生成载具。");
@@ -143,6 +150,12 @@ namespace B3AMod
             Initialize();
             return Get<bool>(key);
         }
+
+        internal static bool FullXrayInterior => fullInterior?.Value ?? true;
+        internal static bool SummerNetEnabled => Get<bool>("Summer Camouflage Net");
+        internal static string NetStyle => Get<string>("Net Style");
+        internal static bool NetInertia => Get<bool>("Net Inertia");
+        internal static string NetCoverage => Get<string>("Net Coverage");
 
         internal static string ArenaStyle()
         {
