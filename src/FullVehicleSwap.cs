@@ -24,10 +24,7 @@ namespace B3AMod
         /// turret work is shelved: no turret prefab is spawned at all, so the tracks can be fixed alone
         public const bool SpawnTurret = true;
         public const string TurretPrefab = "assets/t72b3turret/t72b3a_turret_new.prefab";
-        // the whole vehicle (hull + turret + gun) now comes from one prefab, so the separate turret
-        // spawn is skipped to avoid a duplicate model on top of it
-        // the hull prefab already carries the whole model (turret + gun parts are simply disabled), so we no
-        // longer instantiate a second turret prefab whose transform convention differs
+        // The separate turret rig supplies the moving upper assembly.
         public const bool HullIsWholeVehicle = false;
         // Vehicle-local datum for b3a_hull2. Both supported stock pivots are
         // at +1.057136 m. The verified 0.2.9 level pose put the model origin
@@ -462,6 +459,9 @@ namespace B3AMod
             }
 
             ModLog.Trace("[FullSwap] model tracks removed: " + tracksOff);
+            // disabled: it groups the wheels under its own holders; BoneMirror drives them now
+            // var spinRig = go.AddComponent<WheelLocalDriver>();
+            // spinRig disabled
             // back to the configuration that visibly worked: whole-model seating + spin only
             var alignBack = go.AddComponent<AlignSelf>();
             alignBack.vehicle = vic.transform;
@@ -765,6 +765,8 @@ namespace B3AMod
             // 3. spawn the chassis and put it where the stock hull sits
             var hull = UnityEngine.Object.Instantiate(hullPrefab);
             hull.name = "B3A HULL (swap)";
+            // a second, unpositioned copy of the swap model was left at the scene origin (logged as
+            // centreY闂? / hits=0 alongside the real wheels). Remove every stray copy.
             {
                 int strays = 0;
                 strays = RetireOwnedHullDuplicates(vic, hull);
@@ -1127,6 +1129,7 @@ namespace B3AMod
                 foreach (var rT in trsT)
                     if (rT != null && rT.enabled)
                         onT++;
+                // our own gun driver (14:58 baseline restored); the mount-follow experiment is retired
                 var gbf = turret.AddComponent<GunBarrelFollow>();
                 gbf.turret = turret.transform;
                 var gameGunNode2 = rigTurret.Find("GUN");
@@ -1190,6 +1193,14 @@ namespace B3AMod
             if (!HullIsWholeVehicle)
                 ClearStrayKit(vic, hull, turret);
             MakeOpaque(hull);
+            // anything another mod attaches to this vehicle (legacy optics block, smoke launchers) is
+            // not part of the model, so it gets switched off as it appears
+            // spin-only driver (bone parenting collapsed the gear); tracks of the model are hidden
+            // proven success case for this rig: DmBoneDriver maps our wheel bones to the game wheels
+            // success case found in the sources: BoneParentGear attaches every gear part to the game
+            // bone of the same name, so the game drives suspension + spin and its track chain keeps working
+            // disabled: it attached 24 nodes (12 wheels x2 - our hull carries two nodes per wheel);
+            // needs the duplicate identified before re-enabling
             if (hull.GetComponent<EmtrTrackDriver>() == null)
                 AttachVanillaTrackMeshes(vic, rigHull, hull.transform);
             // mirror the whole game skeleton onto our rig (no axis guessing)
@@ -2166,7 +2177,7 @@ namespace B3AMod
         /// legacy spawns parts of its kit as separate scene objects, so anything near the tank whose
         /// name points at the kit is switched off once the B3A model is in place.
         /// </summary>
-        // Blender does not backface-cull, Unity does, and GHPC's shaders expose no cull property
+         // Blender does not backface-cull, Unity does, and GHPC's shaders expose no cull property
         // (probed: Standard (FLIR), 28 props, none of them controls culling). So render both sides by
         // adding a reversed-triangle copy of every mesh - shader agnostic, works on any material.
         // materials import as Cutout (_Mode=1) and alpha-clip the surface away in patches. The model is
@@ -2214,6 +2225,8 @@ namespace B3AMod
                     {
                         if (!System.IO.File.Exists(cand))
                             continue;
+                        // RESEARCH 083: say out loud whether we reuse or open the file, so the duplicate-bundle
+                        // warning in Player.log can be attributed (ours or another plugin's).
                         ModLog.Trace("[AB] track load " + cand + " -> open (reuse loop found nothing)");
                         var abT = AssetBundle.LoadFromFile(cand);
                         if (abT == null)

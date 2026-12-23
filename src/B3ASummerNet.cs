@@ -61,7 +61,7 @@ namespace B3AMod
         {
             try
             {
-                if (B3APlayerPreferences.SummerNetEnabled)
+                if (B3APlayerPreferences.SummerNetEnabled || B3APlayerPreferences.WinterNetEnabled)
                     harmony.CreateClassProcessor(typeof(SummerNetImpact)).Patch();
             }
             catch (Exception e)
@@ -72,7 +72,7 @@ namespace B3AMod
 
         internal static void Arm(Vehicle vehicle)
         {
-            if (!vehicle || unavailable || !B3APlayerPreferences.SummerNetEnabled || vehicle.GetComponent<B3ASummerNet>())
+            if (!vehicle || unavailable || (!B3APlayerPreferences.SummerNetEnabled && !B3APlayerPreferences.WinterNetEnabled) || vehicle.GetComponent<B3ASummerNet>())
                 return;
             var net = vehicle.gameObject.AddComponent<B3ASummerNet>();
             net.cloak = IsCloak(B3APlayerPreferences.NetStyle);
@@ -111,6 +111,8 @@ namespace B3AMod
 
         static Mesh Load(Mesh[] cache, int index, string prefix)
         {
+            if (!cache[index] && (cache == Tops || cache == CloakTops))
+                cache[index] = SeasonFinish.Asset<Mesh>(prefix + index + ".asset");
             if (!cache[index])
                 cache[index] = bundle.LoadAsset<Mesh>(Folder + prefix + index + ".asset");
             if (!cache[index])
@@ -151,7 +153,7 @@ namespace B3AMod
             int style = cloak ? 1 : 0;
             if (!Fabrics[style])
                 Fabrics[style] = bundle.LoadAsset<Material>(Folder + (cloak ? "cloak.mat" : "leaf.mat"));
-            cloth = Fabrics[style];
+            cloth = SeasonFinish.Fabric(Fabrics[style], cloak);
             if (!cloth || !cloth.shader || !cloth.shader.isSupported)
                 throw new IOException("Unsupported summer net material");
             int field = 0;
@@ -465,7 +467,11 @@ namespace B3AMod
 
         void View(float square, bool inspecting)
         {
-            bool draw = !inspecting && square < (shown ? 420f * 420f : 380f * 380f);
+            bool selected = SeasonFinish.Winter ? B3APlayerPreferences.WinterNetEnabled : B3APlayerPreferences.SummerNetEnabled;
+            var fabric = SeasonFinish.Fabric(Fabrics[cloak ? 1 : 0], cloak);
+            if (fabric && cloth != fabric)
+                hull.sharedMaterial = top.sharedMaterial = cloth = fabric;
+            bool draw = selected && !inspecting && square < (shown ? 420f * 420f : 380f * 380f);
             if (shown != draw || hull.enabled != draw || top.enabled != draw)
             {
                 hull.enabled = top.enabled = draw;
@@ -522,7 +528,7 @@ namespace B3AMod
                 }
             }
 
-            bool inspecting = AarController.ShowXray || AarController.InAar;
+            bool inspecting = WorldScript.ShowingAllAarModels || AarController.ShowXray || AarController.InAar;
             if (real >= viewAt || (inspecting && shown))
             {
                 viewAt = real + .21f;

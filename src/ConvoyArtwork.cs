@@ -13,8 +13,74 @@ namespace B3AMod
             new Color(.87f, .035f, .012f),
             new Color(.07f, .85f, .24f),
             new Color(1f, .51f, .035f),
-            new Color(1f, .85f, .59f)
+            new Color(.77f, .048f, .016f)
         };
+        // The lamp beside the louvres is a 12-sided cup, with a raised
+        // six-sided shoulder inside. Match both rings of bone_turret.
+        static Mesh turretLens;
+        internal static Mesh TurretLens()
+        {
+            if (turretLens != null)
+                return turretLens;
+            var v = new Vector3[19];
+            var uv = new Vector2[19];
+            var faces = new List<int>(72);
+            v[0] = new Vector3(0, 0, .00842f);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI / 6;
+                var dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                v[7 + i] = dir * .01975f + Vector3.forward * .00073f;
+                if (i % 2 == 0)
+                    v[1 + i / 2] = dir * .01283f + Vector3.forward * .00681f;
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                int a = 1 + i, b = 1 + (i + 1) % 6, p = 7 + i * 2, q = p + 1, r = 7 + (i * 2 + 2) % 12;
+                faces.AddRange(new[] { 0, a, b, a, p, q, a, q, b, b, q, r });
+            }
+
+            for (int i = 0; i < v.Length; i++)
+                uv[i] = new Vector2(.5f + v[i].x / .0395f, .5f + v[i].y / .0395f);
+            turretLens = new Mesh
+            {
+                name = "B3A domed GST",
+                vertices = v,
+                uv = uv,
+                triangles = faces.ToArray()
+            };
+            turretLens.RecalculateNormals();
+            return turretLens;
+        }
+
+        // Backlight behind the turret marker's own red glass. A dim edge
+        // leaves the bezel visible and a small warm core picks out the bulb.
+        static Texture2D RedDiffuser()
+        {
+            const int n = 128;
+            var map = new Texture2D(n, n, TextureFormat.RGBA32, true)
+            {
+                name = "B3A GST red glass",
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (2 * x + 1f) / n - 1f, v = (2 * y + 1f) / n - 1f;
+                    float q = u * u + v * v, r = Mathf.Sqrt(q);
+                    float groove = Mathf.SmoothStep(0, 1, (r - .5f) * 10);
+                    float rim = 1f - Mathf.SmoothStep(0, 1, (r - .81f) * 5.5f);
+                    float glass = (.65f + .29f * Mathf.Exp(-q * 2.8f) + .14f * groove * Mathf.Cos(52 * r)) * (.966f + .034f * Mathf.Cos(86 * u)) * (.22f + .78f * rim);
+                    pixels[y * n + x] = new Color(.94f, .055f, .016f) * glass + new Color(.105f, .225f, .064f) * Mathf.Exp(-q * 12f);
+                }
+
+            map.SetPixels32(pixels);
+            map.Apply(true, true);
+            return map;
+        }
+
         internal static Material Surface(int tint, bool on)
         {
             int index = 2 * tint + (on ? 1 : 0);
@@ -26,12 +92,18 @@ namespace B3AMod
             {
                 name = "B3A marker " + index
             };
-            mat.color = Color.Lerp(new Color(.022f, .019f, .017f), color, on ? .82f : tint == 3 ? .29f : .18f);
-            mat.SetFloat("_Glossiness", tint == 3 ? .27f : .67f);
+            mat.color = Color.Lerp(new Color(.022f, .019f, .017f), color, on ? (tint == 3 ? .56f : .82f) : .18f);
+            mat.SetFloat("_Glossiness", tint == 3 ? .51f : .67f);
             if (on)
             {
                 mat.EnableKeyword("_EMISSION");
-                mat.SetColor("_EmissionColor", color * (tint == 3 ? 3.8f : 1.55f));
+                if (tint == 3)
+                {
+                    mat.SetTexture("_EmissionMap", RedDiffuser());
+                    mat.SetColor("_EmissionColor", new Color(.91f, 1f, 1f));
+                }
+                else
+                    mat.SetColor("_EmissionColor", color * 1.55f);
             }
 
             return materials[index] = mat;
@@ -96,55 +168,12 @@ namespace B3AMod
                 vertices = vertices.ToArray(),
                 triangles = faces.ToArray()
             };
+            var uv = new Vector2[vertices.Count];
+            for (int i = 0; i < uv.Length; i++)
+                uv[i] = new Vector2(vertices[i].x + .5f, vertices[i].y + .5f);
+            glass.uv = uv;
             glass.RecalculateNormals();
             return glass;
-        }
-
-        // Each digit is drawn locally from bevelled bars. The camera sees the +Z face.
-        static readonly int[] Segments =
-        {
-            63,
-            6,
-            91,
-            79,
-            102,
-            109,
-            125,
-            7,
-            127,
-            111
-        };
-        internal static void WriteNumber(Mesh mesh, int[] digits)
-        {
-            var v = new List<Vector3>();
-            var tri = new List<int>();
-            for (int i = 0; i < 3; i++)
-            {
-                int mask = Segments[digits[i]];
-                for (int j = 0; j < 7; j++)
-                {
-                    if ((mask & (1 << j)) == 0)
-                        continue;
-                    bool vertical = j != 0 && j != 3 && j != 6;
-                    float x = (1 - i) * .029f + (j == 1 || j == 2 ? -.010f : j == 4 || j == 5 ? .010f : 0);
-                    float y = j == 0 ? .020f : j == 3 ? -.020f : j == 6 ? 0 : j == 1 || j == 5 ? .010f : -.010f;
-                    int k = v.Count;
-                    void P(float u, float w) => v.Add(new Vector3(x + (vertical ? -w : u), y + (vertical ? u : w), 0));
-                    P(-.0096f, 0);
-                    P(-.0074f, -.0022f);
-                    P(.0074f, -.0022f);
-                    P(.0096f, 0);
-                    P(.0074f, .0022f);
-                    P(-.0074f, .0022f);
-                    for (int n = 1; n <= 4; n++)
-                        tri.AddRange(new[] { k, k + n, k + n + 1 });
-                }
-            }
-
-            mesh.Clear();
-            mesh.vertices = v.ToArray();
-            mesh.triangles = tri.ToArray();
-            mesh.RecalculateNormals();
         }
     }
 }

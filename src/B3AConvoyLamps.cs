@@ -33,7 +33,7 @@ namespace B3AMod
         MeshFilter fixture;
         Renderer fixtureRenderer, turretGlass, numberFace;
         Light turretGlow;
-        Mesh numberMesh;
+        B3AStencil panel;
         Transform lensRoot, fallbackFrame, hullFrame;
         float next, nextFixture, nextDigits;
         int lastNumber = -1;
@@ -79,7 +79,7 @@ namespace B3AMod
                 if (!complete && Complete)
                 {
                     complete = true;
-                    ModLog.Info("[B3A_CONVOY] procedural lenses and numbers ready");
+                    ModLog.Info("[B3A_CONVOY] turret dome and recessed stencil ready");
                 }
             }
             catch (Exception e)
@@ -191,13 +191,20 @@ namespace B3AMod
             if (lensRoot == null)
             {
                 lensRoot = Child(transform, "convoy lens", Vector3.zero, Vector3.forward);
-                turretGlass = Surface(lensRoot, "turret red", ConvoyArtwork.Lens(), .132f, .0018f, 0);
-                turretGlow = Glow(lensRoot, .132f);
-                numberMesh = new Mesh
-                {
-                    name = "B3A three digit marking"
-                };
-                numberFace = Surface(lensRoot, "convoy number", numberMesh, 1f, .0074f, 3);
+                // Coordinates measured in this model's ex_decor_11 frame. The red
+                // marker on the turret casting has its own axis above the number box.
+                var marker = new Vector3(.00475f, .11963f, -.09935f);
+                var normal = new Vector3(.00939f, -.04594f, .9989f).normalized;
+                turretGlass = Surface(lensRoot, "turret red", ConvoyArtwork.TurretLens(), 1, 0, 3);
+                turretGlass.transform.localPosition = marker;
+                turretGlass.transform.localRotation = Quaternion.LookRotation(normal, Vector3.up);
+                turretGlow = Glow(lensRoot, .044f);
+                turretGlow.transform.localPosition = marker + normal * .024f;
+                // Glass is at -15.1 mm, inside face of the mask at -11.4 to -10.2 mm.
+                panel = new B3AStencil();
+                numberFace = Surface(lensRoot, "convoy number", panel.mesh, 1f, -.0128f, 0);
+                numberFace.transform.localPosition += Vector3.right * .00054f;
+                numberFace.sharedMaterial = panel.Surface(false);
                 numberFace.enabled = false;
             }
 
@@ -311,7 +318,7 @@ namespace B3AMod
             int id = 100 * digits[0] + 10 * digits[1] + digits[2];
             if (lastNumber == id)
                 return;
-            ConvoyArtwork.WriteNumber(numberMesh, digits);
+            panel.Stamp(digits);
             lastNumber = id;
             numberFace.enabled = true;
         }
@@ -333,8 +340,10 @@ namespace B3AMod
             bool inspecting = GHPC.AarController.ShowXray;
             turretGlass.forceRenderingOff = numberFace.forceRenderingOff = inspecting;
             bool turret = !inspecting && Lit(turretControl), rear = !inspecting && Lit(hullControl);
-            Show(turretGlass, 0, turret);
-            Show(numberFace, 3, turret && Lit(plateControl));
+            Show(turretGlass, 3, turret);
+            var plateMaterial = panel.Surface(turret && Lit(plateControl));
+            if (numberFace.sharedMaterial != plateMaterial)
+                numberFace.sharedMaterial = plateMaterial;
             turretGlow.enabled = turret;
             for (int i = 0; i < 2; i++)
                 if (rearGlass[i] != null)
@@ -360,8 +369,7 @@ namespace B3AMod
             foreach (var item in muted)
                 if (item.Key != null)
                     item.Key.cullingMask = item.Value;
-            if (numberMesh != null)
-                Destroy(numberMesh);
+            panel?.Release();
             if (lensRoot != null)
                 Destroy(lensRoot.gameObject);
             foreach (var r in rearGlass)

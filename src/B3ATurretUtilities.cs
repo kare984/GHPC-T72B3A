@@ -17,6 +17,8 @@ namespace B3AMod
         static readonly FieldInfo Slots = typeof(VehicleSmokeManager).GetField("_smokeSlots", F), Groups = typeof(VehicleSmokeManager).GetField("_smokeGroups", F);
         internal VehicleSmokeManager Smoke;
         internal Transform[] Mouths;
+        VehicleSmokeManager.SmokeSlot[] loaded;
+        bool shellsHidden;
         internal Transform Hatch, Ejection;
         internal const float SmokeRangeScale = .65f;
         float born, nextAttempt;
@@ -62,6 +64,15 @@ namespace B3AMod
 
         void LateUpdate()
         {
+            bool hide = WorldScript.ShowingAllAarModels || GHPC.AarController.ShowXray || GHPC.AarController.InAar;
+            if (loaded != null && shellsHidden != hide)
+            {
+                shellsHidden = hide;
+                foreach (var slot in loaded)
+                    if (slot.DisplayBone)
+                        slot.DisplayBone.localScale = hide || slot.Rounds <= 0 ? Vector3.zero : Vector3.one;
+            }
+
             if (done || Time.time - born < 4 || Time.time < nextAttempt)
                 return;
             nextAttempt = Time.time + .5f;
@@ -136,6 +147,7 @@ namespace B3AMod
             }
 
             Slots.SetValue(smoke, slots);
+            loaded = slots;
             var oldGroups = Groups.GetValue(smoke) as VehicleSmokeManager.SmokePattern[];
             if (oldGroups != null)
                 Groups.SetValue(smoke, oldGroups.Select(g => new VehicleSmokeManager.SmokePattern { SmokePatternData = g.SmokePatternData.Where(p => p.SmokeSlotIndex < Mouths.Length).ToArray() }).Where(g => g.SmokePatternData.Length > 0).ToArray());
@@ -150,7 +162,7 @@ namespace B3AMod
             foreach (var source in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 var renderer = source.GetComponent<MeshRenderer>();
-                if (source.sharedMesh == null || renderer == null)
+                if (source.sharedMesh == null || renderer == null || !renderer.enabled || renderer.forceRenderingOff)
                     continue;
                 var child = new GameObject(source.name).transform;
                 child.SetParent(root, false);

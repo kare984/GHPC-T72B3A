@@ -23,6 +23,33 @@ namespace B3AMod
         public float authoredTiltDeg = 1.169f;
         public float yawOffsetDeg = 0f; // prefab is authored facing +Z, so no rest offset
         private Transform pivot;
+        Transform head, headParent, cupola;
+        Vector3 stockEye;
+        // The exposed commander stands on the visible ring axis. Only the
+        // ordinary free-look slot moves. SOSNA positions the linked optic.
+        void BindCommander()
+        {
+            cupola = transform.Find("6P50 cradle/bone_mg_aa_h_01");
+            var owner = hull.GetComponentInParent<GHPC.Vehicle.Vehicle>(true);
+            if (!owner || !cupola)
+                return;
+            foreach (var slot in owner.GetComponentsInChildren<GHPC.Camera.CameraSlot>(true))
+            {
+                if (slot.name != "commander head" || slot.GetComponentInParent<GHPC.Vehicle.Vehicle>(true) != owner)
+                    continue;
+                head = slot.transform;
+                headParent = head.parent;
+                stockEye = head.localPosition;
+                return;
+            }
+        }
+
+        void OnDisable()
+        {
+            if (head && head.parent == headParent)
+                head.localPosition = stockEye;
+        }
+
         private Vector3 pivotBaseLocalPos;
         private bool ready;
         private GHPC.Effects.DetachableParent detachable;
@@ -82,6 +109,8 @@ namespace B3AMod
             ready = true;
             BindDetachment();
             TurretRingSleeve.Install(hull, pivotBaseLocalPos, tiltDeg);
+            KordMount.Attach(transform, hull, ringBone);
+            BindCommander();
             ModLog.Info("[TURRETSEAT] pivot=" + pivot.position.ToString("F3") + " tilt=" + tiltDeg.ToString("F2") + "deg trim=" + verticalTrim.ToString("F3") + " authoredTiltCancelled=" + authoredTiltDeg.ToString("F3") + " scale=" + transform.lossyScale.ToString("F4"));
         }
 
@@ -98,6 +127,8 @@ namespace B3AMod
                 yaw -= 360f;
             pivot.localPosition = pivotBaseLocalPos;
             pivot.localRotation = Quaternion.AngleAxis(tiltDeg, Vector3.right) * Quaternion.AngleAxis(yaw + yawOffsetDeg, Vector3.up);
+            if (head && cupola && head.parent == headParent)
+                head.position = cupola.position + cupola.parent.up * .74f;
         }
     }
 }

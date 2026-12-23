@@ -67,6 +67,7 @@ namespace B3AMod
                         {
                             name = native.name
                         };
+                        SeasonFinish.Track(copy, native);
                         materials[m] = copy;
                         owned.Materials.Add(copy);
                         return copy;

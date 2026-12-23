@@ -12,7 +12,7 @@ using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(B3AMod.ArenaMod), "T-72B3A", "0.2.34-local", "KARE")]
+[assembly: MelonInfo(typeof(B3AMod.ArenaMod), "T-72B3A", "0.2.38", "KARE")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 // OnInitializeMelon registers the patches explicitly, including optional ones.
 // Letting the loader also call PatchAll would run the same hooks twice.
@@ -190,8 +190,15 @@ namespace B3AMod
             }
         }
 
+        public override void OnEarlyInitializeMelon()
+        {
+            VehicleAssets.Check();
+        }
+
         public override void OnInitializeMelon()
         {
+            if (!VehicleAssets.VehicleEnabled)
+                return;
             B3APlayerPreferences.Initialize();
             ArmourRaycastLayerPatch.Install();
             cfg = new FixedSettingsCategory();
@@ -235,7 +242,7 @@ namespace B3AMod
             turret_autoalign.Comment = "Off: the model already carries its own position from the source asset";
             bind_barrel = cfg.CreateEntry<bool>("Bind barrel to gun bone", false);
             bind_barrel.Comment = "Off by default: re-parenting the tube to the gun bone can disturb the model scale";
-            turret_nudge = cfg.CreateEntry<bool>("Turret placement keys", false);
+            turret_nudge = cfg.CreateEntry<bool>("Turret placement keys", false); // 19:45 disabled by default: it shares numpad 2/4/6/8/9 with the skin nudge, so both moved at once
             turret_nudge.Comment = "Numpad 4/6 2/8 7/9 move, 1/3 yaw, PageUp/Down pitch, Home/End roll, 5 resets rotation";
             turret_move_step = cfg.CreateEntry<float>("Turret move step", 0.1f);
             turret_move_step.Comment = "Metres per key press; hold Alt for ten times that";
@@ -270,6 +277,8 @@ namespace B3AMod
 
             if (config_version.Value < 7)
             {
+                // Frozen from the 2026-10-22 in-game session with the Relikt bags and
+                // slat screens already gone, i.e. the first look at the bare turret.
                 scale.Value = 0.96f;
                 off_x.Value = 0f;
                 off_y.Value = -0.22f;
@@ -282,6 +291,8 @@ namespace B3AMod
 
             if (config_version.Value < 8)
             {
+                // Frozen from the 2026-10-23 in-game session: the player nudged the finished
+                // APS-1 assembly into place by hand, so these values are final.
                 scale.Value = 0.97f;
                 off_x.Value = -0.22f;
                 off_y.Value = 0.56f;
@@ -398,6 +409,7 @@ namespace B3AMod
             bag_b = cfg.CreateEntry<float>("Hull bag colour B", 0.29f);
             bag_r.Comment = "Flat colour for the hull side Relikt bags / slat, which legacy ships without a material";
             harmony = new HarmonyLib.Harmony("T-72B3A");
+            RoofStation.Install(harmony);
             B3ASummerNet.Register(harmony);
             B3ASpawnPolicy.Register(harmony);
             SosnaVegetation.Register(harmony);
@@ -436,6 +448,7 @@ namespace B3AMod
             // HitProbe.Register(harmony);
             EraRetire.Register(harmony);
             RoundHitProbe.Register(harmony);
+            // DISABLED: RenamePatches.Register(harmony);      // rename before the label is drawn (no scan, no flash)
             InstallInterceptor();
             MelonLogger.Msg("T-72B3A mod initialised");
         }
@@ -676,6 +689,8 @@ namespace B3AMod
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
+            if (!VehicleAssets.VehicleEnabled)
+                return;
             B3AVisualEffects.ResetWindow();
             B3ACookoffEffects.Reset();
             B3ANativeMaterial.SceneChanged();
@@ -710,8 +725,12 @@ namespace B3AMod
         private readonly float meshRescanStart = 0f;
         public override void OnUpdate()
         {
+            if (!VehicleAssets.VehicleEnabled)
+                return;
+            SeasonFinish.Tick();
             B3AVisualEffects.UpdateWindow();
             B3ACookoffEffects.Pump();
+            // DeltaProbe retired: BLENDER 098 located the 0.65 m frame difference analytically
             if (ModLog.Verbose)
                 TurretPartNames.Tick(); // one-shot name dump for the turret/gun/hatch meshes
             if (ModLog.Verbose)
@@ -723,28 +742,29 @@ namespace B3AMod
                 RearBaseArmour.Run(hv);
                 RoofFillArmour.Run(hv);
                 GlacisArmour.Run(hv);
-            }
+            } // TurretFillArmour disabled 16:30: its plate rendered as exploded shards around the turret
 
             var cntVic = vehicleForRegister != null ? vehicleForRegister : MeshPieceArmour.TrackedVehicle();
             if (ModLog.Verbose)
                 ArmourCountCheck.Tick(cntVic != null ? cntVic.gameObject : null);
             if (ModLog.Verbose)
-                DeployedBundleCheck.Tick();
+                DeployedBundleCheck.Tick(); // deployed vs built bundle hashes (RESEARCH 200)
             if (ModLog.Verbose)
-                ArmourVisReport.Tick();
+                ArmourVisReport.Tick(); // five-condition report for every marked collider (RESEARCH 223)
             if (ModLog.Verbose)
                 EraSlotCheck.Tick(MeshPieceArmour.TrackedVehicle());
             if (ModLog.Verbose)
                 AxisProbe.Tick(MeshPieceArmour.TrackedVehicle());
             AutoFit.Tick(MeshPieceArmour.TrackedVehicle());
             if (ModLog.Verbose)
-                TurretSkinProbe.Tick(MeshPieceArmour.TrackedVehicle());
+                TurretSkinProbe.Tick(MeshPieceArmour.TrackedVehicle()); // height check against the turret-local manifest   // BLENDER 271: settle the azimuth convention with a measurement   // ERA positions vs ERA_SLOTS.txt
             if (ModLog.Verbose)
                 SkinYawSolve.Tick(); // solves the turret skin yaw from geometry, once per session
             if (ModLog.Verbose)
                 TurretYawDiag.Tick(MeshPieceArmour.TrackedVehicle());
             if (ModLog.Verbose)
                 SceneArmourScan.Tick(); // read-only armour dump, runs once per session
+            // KEEPOFF sweep removed: walking every collider once a second was the frame-time spike the user reported.
             bool fullSwap = full_vehicle != null && full_vehicle.Value;
             if ((enabled == null || !enabled.Value) && !fullSwap)
                 return;
@@ -1061,10 +1081,12 @@ namespace B3AMod
                         int id = vic.GetInstanceID();
                         if (renameDone.Add(id))
                         {
+                            // DISABLED (own unit now carries the name): TryRenameVehicle(vic);
                             if (renameHost == null)
                             {
                                 renameHost = new UnityEngine.GameObject("B3A_Rename");
                                 UnityEngine.Object.DontDestroyOnLoad(renameHost);
+                            // DISABLED: renameHost.AddComponent<RenameDisplay>();
                             }
 
                             UnitBootstrapInstaller.Run();
@@ -1078,11 +1100,20 @@ namespace B3AMod
                         // FrontLowerArmour disabled: replaced by the skin patches cut from the model surface
                         SkinPatchArmour.Run(vic);
                         VanillaArmorKill.Run(vic);
+                        // RingArmour retired (user 14:37): the hull roof skin replaces it
                         RoofDeckArmour.Run(vic); // hull roof deck, fixed to the hull, collision only
+                        // The five turret skins exclusively own the shell. No second side bundle.
+                        // HullSideBaseArmour removed (BLENDER 202 / RESEARCH 302): a second installer (HullSideArmour) mounts the
+                        // same bundle, so both were adding the plates - total went 85 -> 87. That one carries the user's 80/100
+                        // values, so it is the survivor; two installers for one piece is exactly the double-count we keep fixing.
+                        // ArmourSweep retired: its 96 rays were a frame-time spike
                         MeshPieceArmour.Run(vic);
-                        LateGroupRegister.Arm(vic);
+                        LateGroupRegister.Arm(vic); // RESEARCH 357: the game rebuilds the collider group after spawn - re-register
                         ArmourSelfCheck.Arm(vic);
                         TurretPartNames.SetVehicle(vic);
+                        // ModelMeshArmour OFF by user request: it tinted the model's own meshes green/purple in X-ray. Waiting for BLENDER's skin meshes.
+                        // diagnostic probes off (2026-11-08): SkinAlignProbe / NodeOffsetProbe / SkinLocalProbe / ModelRootProbe / WhiteRendererProbe
+                        // SkinVisualOff disabled: the user needs to see the patches to verify their orientation
                         B3AInterior.Arm(vic); // protects native functional interior nodes from exterior-armour cleanup
                         B3AAmmoLoadout.Arm(vic);
                         B3APowerpack.Arm(vic);
@@ -1129,6 +1160,9 @@ namespace B3AMod
                         // SelfBuiltArmour disabled: the four stock meshes chosen earlier were the wrong objects (RESEARCH 031)
                         ArmourNudge.Tick(vic);
                         ArmourHeightTrim.Run(vic);
+                        // ModelArmourGhost stays off: the translucency must only apply while X-ray mode is active
+                        // translucent composite/liner so multi-layer penetration is visible in the normal view (user request)
+                        // DecorArmour disabled: adding armour to the decor boxes hid them (user: revert to their original state)
                         if (ModLog.Verbose)
                             ColliderGroupList.Run(vic);
                         ArmourUnderFollower.Run(vic);
@@ -1136,6 +1170,8 @@ namespace B3AMod
                         if (ModLog.Verbose)
                             MeshReadableCheck.Run(vic);
                         CompositeFit.Run(vic);
+                        // 17:45 the user confirmed the hull composite position WITH this offset (16:08 run); the shipped bundle is
+                        // byte-identical either way, so the offset - not the asset - is what was approved.
                         {
                             var hn = vic.GetComponent<HullCompositeNudge>();
                             if (hn == null)

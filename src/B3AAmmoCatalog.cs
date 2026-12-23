@@ -63,7 +63,9 @@ namespace B3AMod
             cache.Remove(id);
             var s = Specs.First(x => x.Id == id);
             AmmoType.AmmoCategory category = s.Family == "APFSDS" ? AmmoType.AmmoCategory.Penetrator : s.Family == "HE" ? AmmoType.AmmoCategory.Explosive : AmmoType.AmmoCategory.ShapedCharge;
-            var source = templates.FirstOrDefault(a => a != null && a.VisualModel != null && a.Caliber >= 120 && a.Caliber <= 130 && a.Category == category && a.Guidance == AmmoType.GuidanceType.Unguided);
+            // The same native index is used by the particle and decal caches.
+            // Prefer a registered visual source so this also works without a co-mod.
+            var source = templates.Where(a => a != null && a.VisualModel != null && a.Caliber >= 120 && a.Caliber <= 130 && a.Category == category && a.Guidance == AmmoType.GuidanceType.Unguided).OrderByDescending(a => a.CachedIndex > 0).FirstOrDefault();
             if (source == null)
                 throw new InvalidOperationException("Native125mm template unavailable for " + s.Family);
             var ammo = Copy(source);
@@ -74,7 +76,7 @@ namespace B3AMod
             ammo.RhaPenetration = s.Pen;
             ammo.TntEquivalentKg = s.Tnt;
             ammo.Tandem = s.Tandem;
-            ammo.CachedIndex = -1;
+            ammo.CachedIndex = source.CachedIndex;
             ammo.Guidance = AmmoType.GuidanceType.Unguided;
             ammo.Flight = AmmoType.FlightPattern.Direct;
             ammo.RangedFuseTime = 0;

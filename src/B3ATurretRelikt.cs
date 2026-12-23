@@ -65,6 +65,7 @@ namespace B3AMod
                 {
                     name = native.name
                 };
+                SeasonFinish.Track(paint, native);
                 owned.Materials.Add(paint);
                 foreach (var mesh in meshes.Values)
                     mesh.GetComponent<Renderer>().sharedMaterial = paint;

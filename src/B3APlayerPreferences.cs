@@ -54,7 +54,7 @@ namespace B3AMod
         {
             if (category != null)
                 return;
-            bool migrated = File.Exists(FilePath) && System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(FilePath), @"(?m)^\s*\""Ammo Mode\""\s*=");
+            bool migrated = File.Exists(FilePath) && System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(FilePath), @"(?m)^[ \t]*\[[""']?T-72B3A[""']?\]");
             var a = migrated ? new B3AAmmoSettings() : Legacy("T72B3A_Ammo.json", new B3AAmmoSettings()) ?? new B3AAmmoSettings();
             var v = migrated ? new B3AVehicleSettings() : Legacy("T72B3A_Vehicle.json", new B3AVehicleSettings()) ?? new B3AVehicleSettings();
             v.Validate();
@@ -119,6 +119,8 @@ namespace B3AMod
             Add("Mission T-72 Replacement Chance (%)", 0, "任务中每辆原版T-72M/T-72M1独立抽取一次：0不替换，100全部替换，50各有一半概率。展示关卡保留原车，额外独立生成T-72B3A。仅影响之后生成的载具或新进入的任务。");
             Add("Full X-Ray Interior", true, "本车驾驶时按 X 光键，true 显示完整内构，false 仅显示弹药。保留其他载具和战后回放的显示设置。");
             fullInterior = (MelonPreferences_Entry<bool>)entries["Full X-Ray Interior"];
+            Add("Winter Camouflage Net", true, "雪地灰白伪装网。沿用现有样式、覆盖和惯性设置。关闭后雪地不挂网。");
+            Add("Winter Paint", true, "雪地使用斑驳灰白冬季涂装。关闭后保留原车绿漆。");
             Add("Summer Camouflage Net", true, "春夏伪装网，仅作外观装饰。更改后对新生成的载具生效。");
             Add("Net Style", "Leaf", "Leaf 镂空网，Cloak 披风。更改后对新生成的载具生效。");
             Add("Net Coverage", "High", "伪装网覆盖范围：Light 轻度，Standard 标准，High 高覆盖。更改后对新生成的载具生效。");
@@ -152,6 +154,8 @@ namespace B3AMod
         }
 
         internal static bool FullXrayInterior => fullInterior?.Value ?? true;
+        internal static bool WinterPaintEnabled => Get<bool>("Winter Paint");
+        internal static bool WinterNetEnabled => Get<bool>("Winter Camouflage Net");
         internal static bool SummerNetEnabled => Get<bool>("Summer Camouflage Net");
         internal static string NetStyle => Get<string>("Net Style");
         internal static bool NetInertia => Get<bool>("Net Inertia");

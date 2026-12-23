@@ -1,12 +1,14 @@
 # T-72B3A for Gunner, HEAT, PC!
 
-[简体中文](README.zh-CN.md) · [Download v0.2.34](https://github.com/kare984/GHPC-T72B3A/releases) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
+[简体中文](README.zh-CN.md) · [Download v0.2.38](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.38/T-72B3A-0.2.38-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **T-72B3A** adds a standalone, playable vehicle to *Gunner, HEAT, PC!* (GHPC). Developed by **KARE** for personal play, the mod includes a rebuilt vehicle model, a detailed interior visible in X-ray view, Sosna-U day and thermal sights, and custom laser warning and Arena-M displays.
 
 The T-72B3A is available in the vehicle selector. The showcase adds one vehicle near the T-80B or T-72M1 when space permits. **Mission replacement is optional and disabled by default.**
 
-[![T-72B3A on the GHPC training range, front view](docs/images/exterior.jpg)](docs/images/exterior.jpg)
+[![T-72B3A in summer netting, select for the 4K original](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-summer-4k.png)
+
+*Select either seasonal view for the original 3840 × 2160 PNG.*
 
 | On the range | X-ray view |
 | :---: | :---: |
@@ -14,12 +16,23 @@ The T-72B3A is available in the vehicle selector. The showcase adds one vehicle 
 
 Press C to use the 1A40 backup sight. In thermal view, press X to toggle target tracking. Full changes are listed in the [release notes](CHANGELOG.md).
 
+## v0.2.38 · Commander view and seasonal camouflage
+
+- The commander's view is centered on the cupola. Press `F` to select the **6P50 Kord**. In commander or third-person view, hold Smooth Aim (right mouse button by default) and move the mouse to turn the mount. Release to look around freely. Leave the mount facing aft to clear the view.
+- The mount is unstabilized. Press `Shift` to use the **K-10T**. The Kord carries a 50-round belt and 500 in reserve. The IR lamp turns with the ring. The X-ray model moves with the weapon.
+- Patchy winter whitewash leaves some of the original paint visible. The expanded turret net clears the hatches, ejection port, laser receivers, APS radar and interceptor ports.
+- Set `Summer Camouflage Net`, `Winter Camouflage Net` and `Winter Paint` independently under `[T-72B3A]`. All three default to `true`. The snow material fix also works with winter paint off.
+
+[![T-72B3A in winter camouflage on the snowy range](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-winter-4k.png)
+
+**Upgrading** · Use the full package for both installs and updates. Compatibility fixes for other community mods have moved to [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0). Install the plugin separately if you rely on those fixes. B3A works on its own or alongside [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989).
+
 ## Installation
 
-Tested on Windows x64 with GHPC `0.1.0-alpha+20261130.1` and MelonLoader `0.7.1 Open-Beta`.
+Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1 Open-Beta`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC and close the game.
-2. Download **`T-72B3A-0.2.34.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases). GitHub's `Source code` archives omit the runtime assets.
+2. Download **`T-72B3A-0.2.38-full.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.38). GitHub's `Source code` archives omit the runtime assets.
 3. Extract the `Mods` folder into `Gunner HEAT PC\Bin`, alongside `GHPC.exe`. Merge with the existing `Mods` folder.
 4. Launch GHPC and select **T-72B3A** or open the vehicle showcase.
 

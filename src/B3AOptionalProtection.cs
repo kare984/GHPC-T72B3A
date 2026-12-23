@@ -99,6 +99,7 @@ namespace B3AMod
                                 {
                                     name = source.name
                                 };
+                                SeasonFinish.Track(copy, source);
                                 root.GetComponent<B3AOptionalPiece>().Materials.Add(copy);
                                 mats[i] = copy;
                             }

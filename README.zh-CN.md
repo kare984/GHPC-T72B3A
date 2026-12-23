@@ -1,12 +1,14 @@
 # T-72B3A 载具模组 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.34](https://github.com/kare984/GHPC-T72B3A/releases) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
+[English](README.md) · [下载 v0.2.38](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.38/T-72B3A-0.2.38-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **T-72B3A** 为《Gunner, HEAT, PC!》（GHPC）新增了一辆可独立选择和驾驶的载具。模组由 **KARE** 出于个人游玩需求开发，包含重构的整车模型、可在内构视图中查看的内部组件、Sosna-U 昼间与热成像瞄具，以及自制的激光照射告警和竞技场-M 仪表。
 
 玩家可在载具选择界面直接选择 T-72B3A。展示关卡会保留原有车辆，场地允许时在 T-80B 或 T-72M1 附近增加一辆 T-72B3A。**任务替换功能默认关闭。**
 
-[![靶场中的 T-72B3A 正面外观](docs/images/exterior.jpg)](docs/images/exterior.jpg)
+[![T-72B3A 春夏伪装网，点击查看 4K 实拍](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-summer-4k.png)
+
+*点击春夏或雪地实拍图，可查看 3840 × 2160 的 PNG 原图。*
 
 | 靶场射击 | 内构视图 |
 | :---: | :---: |
@@ -14,12 +16,23 @@
 
 按 C 使用 1A40 副镜，热成像视角下按 X 切换目标锁定。完整变更见[版本说明](CHANGELOG.md)。
 
+## v0.2.38 · 车长视角与季节外观
+
+- 车长视点移回车长塔座圈中心。按 `F` 切到 **6P50 Kord**。在车长或第三人称视角下，按住平滑瞄准（Smooth Aim，默认鼠标右键）并移动鼠标来转动枪架。松开后可独立观察。手动把枪架转向侧后方，前方视野就能让出来。
+- 枪架无稳定器，按 `Shift` 使用 **K-10T**，供弹 50 + 500。同座圈的红外灯随枪架水平转动，内构中的机枪也随外部组件运动。
+- 车体和炮塔保留底色，在雪地覆盖斑驳的白灰涂装。炮塔顶部和相邻网片衔接，为舱盖、抛壳口、激光告警器、APS 雷达和拦截弹发射口留出空间。
+- `[T-72B3A]` 下的 `Summer Camouflage Net`、`Winter Camouflage Net` 和 `Winter Paint` 分别控制春夏网、雪地网和冬季涂装，默认均为 `true`。关闭冬季涂装仍保留雪地材质修正。
+
+[![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-winter-4k.png)
+
+**升级提示**　首次安装和升级均使用完整包。社区模组兼容功能已经独立为 [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0)。如需沿用这些兼容修复，请另装该插件。B3A 可独立运行，也可以与 [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989) 同时安装。
+
 ## 安装
 
-测试环境为 Windows x64、GHPC `0.1.0-alpha+20261130.1` 和 MelonLoader `0.7.1 Open-Beta`。
+测试环境为 Windows x64、GHPC `0.1.0-alpha+20261222` 和 MelonLoader `0.7.1 Open-Beta`。
 
 1. 为 GHPC 安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，然后退出游戏。
-2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases)，在 **Assets** 下下载 **`T-72B3A-0.2.34.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
+2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.38)，在 **Assets** 下下载 **`T-72B3A-0.2.38-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
 3. 将安装包中的 `Mods` 文件夹解压至 `GHPC.exe` 所在的 `Gunner HEAT PC\Bin` 目录，与现有的 `Mods` 文件夹合并。
 4. 启动游戏，在载具选择界面选择 **T-72B3A**，或进入展示关卡查看车辆。
 

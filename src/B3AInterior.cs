@@ -23,7 +23,7 @@ namespace B3AMod
         readonly List<AmmoLink> ammo = new List<AmmoLink>();
         readonly List<Action> undo = new List<Action>();
         float born, nextAmmo;
-        bool installed, failed;
+        bool installed, failed, kordReady;
         internal static void Arm(Vehicle v)
         {
             if (v == null || v.GetComponent<B3AInterior>() != null)
@@ -119,6 +119,16 @@ namespace B3AMod
             if (Time.unscaledTime < nextAmmo)
                 return;
             nextAmmo = Time.unscaledTime + .25f;
+            if (!kordReady)
+            {
+                var joint = vehicle.GetComponentInChildren<RoofStation>(true);
+                if (joint)
+                {
+                    KordInterior.Display(joint.transform, parts["gun_barrel_01_xray"].GetComponent<Renderer>().sharedMaterial);
+                    kordReady = true;
+                }
+            }
+
             foreach (var r in legacy)
                 if (r != null)
                 {

@@ -105,7 +105,7 @@ namespace B3AMod
             if (color == null || normal == null || gloss == null)
                 return source;
             converted.TryGetValue(source, out var m);
-            if (NativePaint(m) && m.GetTexture("_Albedo") == color && m.GetTexture("_CamoLayer") == color && m.GetTexture("_Normal") == normal && m.GetTexture("_Smoothness") == gloss && m.GetTexture("_PaintMask") != null && m.GetTexture("_Occlusion") != null)
+            if (NativePaint(m) && SeasonFinish.Source(m) == color && m.GetTexture("_CamoLayer") == m.GetTexture("_Albedo") && m.GetTexture("_Normal") == normal && m.GetTexture("_Smoothness") == gloss && m.GetTexture("_PaintMask") != null && m.GetTexture("_Occlusion") != null)
                 return m;
             var donor = Template(owner);
             if (donor == null)
@@ -126,13 +126,14 @@ namespace B3AMod
             m.SetTexture("_Normal", normal);
             m.SetTexture("_Smoothness", gloss);
             m.SetTexture("_Occlusion", Texture2D.whiteTexture);
-            m.SetTexture("_PaintMask", Texture2D.whiteTexture);
+            m.SetTexture("_PaintMask", Texture2D.blackTexture);
             SetUV(m, source.GetTextureOffset("_MainTex"), source.GetTextureScale("_MainTex"));
             foreach (var name in ClearFloats)
                 if (m.HasProperty(name))
                     m.SetFloat(name, 0);
             if (m.HasProperty("_Cutoff"))
                 m.SetFloat("_Cutoff", source.IsKeywordEnabled("_ALPHATEST_ON") ? .4f : 0);
+            SeasonFinish.Track(m);
             converted[source] = m;
             return m;
         }
@@ -156,6 +157,7 @@ namespace B3AMod
             var scale = valid ? current.GetTextureScale(slot) : Vector2.one;
             current.shader = replacement.shader;
             current.CopyPropertiesFromMaterial(replacement);
+            SeasonFinish.Track(current, replacement);
             if (valid)
                 SetUV(current, offset, scale);
         }

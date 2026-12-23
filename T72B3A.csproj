@@ -3,6 +3,7 @@
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
     <AssemblyName>T72B3A</AssemblyName>
+    <DefineConstants>$(DefineConstants);B3A_DRESS</DefineConstants>
     <RootNamespace>B3AMod</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -17,6 +18,11 @@
     <Compile Include="src\*.cs" />
     <EmbeddedResource Include="src\TurretSkins.bytes" LogicalName="B3A.TurretSkins" />
     <EmbeddedResource Include="src\BackupFrame.png" LogicalName="B3A.BackupFrame.png" />
+    <EmbeddedResource Include="src\b3a_seasons.bytes" LogicalName="Kare.Season" />
+    <EmbeddedResource Include="src\K10T_reticle_1024_transparent.png" LogicalName="K10T.day.png" />
+    <EmbeddedResource Include="src\K10T_reticle_1024_glow.png" LogicalName="K10T.glow.png" />
+    <EmbeddedResource Include="src\K10T.mount.png" LogicalName="K10T.mount.png" />
+    <EmbeddedResource Include="src\KordInterior.bytes" LogicalName="B3A.KordInterior" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 

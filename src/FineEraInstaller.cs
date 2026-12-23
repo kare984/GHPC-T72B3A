@@ -100,6 +100,8 @@ namespace B3AMod
 
             ReadTuning(Path.Combine(dir, "era_tuning.cfg"));
             bool hullOn = RegionEnabled("hull"), turretOn = RegionEnabled("turret");
+            // The user's complete exterior model is a coordinate reference only.
+            // Match its fixed hull landmarks to the currently visible hull, not to hidden ERA copies.
             var hullTargets = new Dictionary<string, Vector3>();
             Transform hullModel = null;
             foreach (var t in vehicle.GetComponentsInChildren<Transform>(true))

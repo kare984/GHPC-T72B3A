@@ -455,7 +455,7 @@ namespace B3AMod
             MakeThermal(night.slot, night, donor);
             foreach (var slot in GetComponentsInChildren<CameraSlot>(true))
             {
-                if (slot == day.slot || slot == night.slot)
+                if (slot == day.slot || slot == night.slot || slot.name == RoofStation.SightName)
                     continue;
                 string path = Hierarchy(slot.transform).ToLowerInvariant();
                 if (!slot.AllowFreeLook && !path.Contains("commander head") && !path.Contains("driver") && (path.Contains("turret") || path.Contains("t p d") || path.Contains("tpd-k1")))
