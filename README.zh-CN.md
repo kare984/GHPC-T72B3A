@@ -2,6 +2,8 @@
 
 [English](README.md) · [下载 v0.2.38](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.38/T-72B3A-0.2.38-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
 
+**已含共存插件**　把完整包里的 `Mods` 和 `Plugins` 一起解压到 `GHPC.exe` 所在的 `Bin`。随包附带 [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0)，无需另下。已装同版或更新版插件时，只更新 `Mods` 即可。
+
 **T-72B3A** 为《Gunner, HEAT, PC!》（GHPC）新增了一辆可独立选择和驾驶的载具。模组由 **KARE** 出于个人游玩需求开发，包含重构的整车模型、可在内构视图中查看的内部组件、Sosna-U 昼间与热成像瞄具，以及自制的激光照射告警和竞技场-M 仪表。
 
 玩家可在载具选择界面直接选择 T-72B3A。展示关卡会保留原有车辆，场地允许时在 T-80B 或 T-72M1 附近增加一辆 T-72B3A。**任务替换功能默认关闭。**
@@ -16,7 +18,7 @@
 
 按 C 使用 1A40 副镜，热成像视角下按 X 切换目标锁定。完整变更见[版本说明](CHANGELOG.md)。
 
-## v0.2.38 · 车长视角与季节外观
+## 车长视角与季节外观
 
 - 车长视点移回车长塔座圈中心。按 `F` 切到 **6P50 Kord**。在车长或第三人称视角下，按住平滑瞄准（Smooth Aim，默认鼠标右键）并移动鼠标来转动枪架。松开后可独立观察。手动把枪架转向侧后方，前方视野就能让出来。
 - 枪架无稳定器，按 `Shift` 使用 **K-10T**，供弹 50 + 500。同座圈的红外灯随枪架水平转动，内构中的机枪也随外部组件运动。
@@ -25,7 +27,7 @@
 
 [![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-winter-4k.png)
 
-**升级提示**　首次安装和升级均使用完整包。社区模组兼容功能已经独立为 [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0)。如需沿用这些兼容修复，请另装该插件。B3A 可独立运行，也可以与 [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989) 同时安装。
+**可单独更新或卸载**　共存插件仍由 [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) 独立维护，无需安装 T-72。B3A 也可单独使用，或与 [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989) 同时安装。只需要载具时，仅合并 `Mods`。
 
 ## 安装
 
@@ -33,12 +35,14 @@
 
 1. 为 GHPC 安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，然后退出游戏。
 2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.38)，在 **Assets** 下下载 **`T-72B3A-0.2.38-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
-3. 将安装包中的 `Mods` 文件夹解压至 `GHPC.exe` 所在的 `Gunner HEAT PC\Bin` 目录，与现有的 `Mods` 文件夹合并。
+3. 将 `Mods` 和 `Plugins` 两个文件夹合并到 `Gunner HEAT PC\Bin`。`GHPCModBridge.dll` 只放在 `Plugins` 中，便于它在载具模组之前启动。
 4. 启动游戏，在载具选择界面选择 **T-72B3A**，或进入展示关卡查看车辆。
 
 ```text
 Bin/
 ├── GHPC.exe
+├── Plugins/
+│   └── GHPCModBridge.dll
 └── Mods/
     ├── T72B3A.dll
     ├── T72B3A/
@@ -46,7 +50,7 @@ Bin/
     └── t72b3a_tracks
 ```
 
-卸载时请退出游戏，仅移除上方 `Mods` 目录下列出的四项。
+启动后可在 `Bin/UserData/GHPCModBridge.txt` 查看共存报告。卸载 B3A 时，退出游戏后仅移除 `Mods` 下列出的四项。若也要停用共存插件，将 `GHPCModBridge.dll` 移至 `Plugins` 和 `Mods` 之外。
 
 ## 车载仪表
 
@@ -103,6 +107,8 @@ dotnet build T72B3A.csproj -c Release -p:GameDir="D:\Games\Gunner HEAT PC\Bin"
 ```
 
 也可设置环境变量 `GHPC_BIN` 并省略 `-p:GameDir`。项目从本机读取 GHPC 和 MelonLoader 的依赖。先安装同版本的完整安装包，再将编译生成的 `bin\Release\T72B3A.dll` 复制到游戏的 `Bin\Mods` 目录，替换同名文件。
+
+随包的共存插件可从 [GHPC Mod Bridge 0.1.0 源码](https://github.com/kare984/GHPC-Mod-Bridge/tree/v0.1.0) 单独编译。
 
 ## 素材来源与致谢
 

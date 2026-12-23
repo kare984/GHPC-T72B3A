@@ -7,14 +7,14 @@
 - Added the 6P50 Kord to weapon selection. Use Smooth Aim in external views or open the K-10T. The IR lamp and the X-ray model now follow the mount.
 - Centered the commander on the cupola and updated the convoy lamp to match its housing.
 - Fixed winter materials and added snow paint and netting. Expanded roof coverage, preserved the APS and sensor openings and corrected local stretching in the net pattern.
-- Moved the compatibility layer to [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0). Use the full ZIP for both upgrades and new installations.
+- The full download now bundles the independently maintained [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0). Use the full ZIP for both upgrades and new installations.
 
 ### 中文
 
 - 新增可通过 F 切换的 6P50 Kord，支持车长、第三人称和 K-10T 瞄准。红外灯与机枪内构随动。
 - 车长视点回到座圈中心，炮塔车队灯按外壳重新适配。
 - 修正雪地泛白，新增冬季涂装和雪地网。增加炮塔顶覆盖，保留 APS 和传感器开口，修正局部网纹拉伸。
-- 社区兼容功能移至独立的 GHPC Mod Bridge。首次安装和升级均使用完整包。
+- 完整包现附带独立维护的 GHPC Mod Bridge 0.1.0，将 Mods 和 Plugins 一并合入 Bin。首次安装和升级均使用完整包。
 
 ## v0.2.34
 

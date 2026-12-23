@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md) · [Download v0.2.38](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.38/T-72B3A-0.2.38-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
 
+**Mod Bridge included** · Extract both `Mods` and `Plugins` into the `Bin` folder next to `GHPC.exe`. The full ZIP includes [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0). If you already have that version or a newer one, update only `Mods`.
+
 **T-72B3A** adds a standalone, playable vehicle to *Gunner, HEAT, PC!* (GHPC). Developed by **KARE** for personal play, the mod includes a rebuilt vehicle model, a detailed interior visible in X-ray view, Sosna-U day and thermal sights, and custom laser warning and Arena-M displays.
 
 The T-72B3A is available in the vehicle selector. The showcase adds one vehicle near the T-80B or T-72M1 when space permits. **Mission replacement is optional and disabled by default.**
@@ -16,7 +18,7 @@ The T-72B3A is available in the vehicle selector. The showcase adds one vehicle 
 
 Press C to use the 1A40 backup sight. In thermal view, press X to toggle target tracking. Full changes are listed in the [release notes](CHANGELOG.md).
 
-## v0.2.38 · Commander view and seasonal camouflage
+## Commander view and seasonal camouflage
 
 - The commander's view is centered on the cupola. Press `F` to select the **6P50 Kord**. In commander or third-person view, hold Smooth Aim (right mouse button by default) and move the mouse to turn the mount. Release to look around freely. Leave the mount facing aft to clear the view.
 - The mount is unstabilized. Press `Shift` to use the **K-10T**. The Kord carries a 50-round belt and 500 in reserve. The IR lamp turns with the ring. The X-ray model moves with the weapon.
@@ -25,7 +27,7 @@ Press C to use the 1A40 backup sight. In thermal view, press X to toggle target 
 
 [![T-72B3A in winter camouflage on the snowy range](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-winter-4k.png)
 
-**Upgrading** · Use the full package for both installs and updates. Compatibility fixes for other community mods have moved to [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0). Install the plugin separately if you rely on those fixes. B3A works on its own or alongside [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989).
+**Independent updates** · [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) is still maintained separately and works without any T-72. B3A also runs alone or alongside [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989). For the vehicle alone, install just `Mods`.
 
 ## Installation
 
@@ -33,12 +35,14 @@ Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1 Op
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC and close the game.
 2. Download **`T-72B3A-0.2.38-full.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.38). GitHub's `Source code` archives omit the runtime assets.
-3. Extract the `Mods` folder into `Gunner HEAT PC\Bin`, alongside `GHPC.exe`. Merge with the existing `Mods` folder.
+3. Merge `Mods` and `Plugins` into `Gunner HEAT PC\Bin`. Keep `GHPCModBridge.dll` only in `Plugins` so it can load before the vehicle mods.
 4. Launch GHPC and select **T-72B3A** or open the vehicle showcase.
 
 ```text
 Bin/
 ├── GHPC.exe
+├── Plugins/
+│   └── GHPCModBridge.dll
 └── Mods/
     ├── T72B3A.dll
     ├── T72B3A/
@@ -46,7 +50,7 @@ Bin/
     └── t72b3a_tracks
 ```
 
-To uninstall, close GHPC and remove only the four entries shown under `Mods`.
+Check `Bin/UserData/GHPCModBridge.txt` after launch. To remove B3A, close GHPC and remove the four listed items under `Mods`. To disable the plugin as well, move `GHPCModBridge.dll` outside both `Plugins` and `Mods`.
 
 ## In-game displays
 
@@ -103,6 +107,8 @@ dotnet build T72B3A.csproj -c Release -p:GameDir="D:\Games\Gunner HEAT PC\Bin"
 ```
 
 The project also accepts `GHPC_BIN` in place of `-p:GameDir`. It references the local GHPC and MelonLoader assemblies. Install the matching release for its assets, then copy `bin\Release\T72B3A.dll` to `Bin\Mods\T72B3A.dll`.
+
+The bundled plugin builds separately from the [GHPC Mod Bridge 0.1.0 source](https://github.com/kare984/GHPC-Mod-Bridge/tree/v0.1.0).
 
 ## Asset sources and acknowledgments
 
