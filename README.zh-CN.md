@@ -1,6 +1,6 @@
 # T-72B3A 载具模组 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.38](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.38/T-72B3A-0.2.38-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
+[English](README.md) · [下载 v0.2.40](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.40/T-72B3A-0.2.40-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **已含共存插件**　把完整包里的 `Mods` 和 `Plugins` 一起解压到 `GHPC.exe` 所在的 `Bin`。随包附带 [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0)，无需另下。已装同版或更新版插件时，只更新 `Mods` 即可。
 
@@ -8,7 +8,7 @@
 
 玩家可在载具选择界面直接选择 T-72B3A。展示关卡会保留原有车辆，场地允许时在 T-80B 或 T-72M1 附近增加一辆 T-72B3A。**任务替换功能默认关闭。**
 
-[![T-72B3A 春夏伪装网，点击查看 4K 实拍](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-summer-4k.png)
+[![T-72B3A 春夏伪装网，点击查看 4K 实拍](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.40/docs/images/b3a-summer-4k.png)
 
 *点击春夏或雪地实拍图，可查看 3840 × 2160 的 PNG 原图。*
 
@@ -25,16 +25,28 @@
 - 车体和炮塔保留底色，在雪地覆盖斑驳的白灰涂装。炮塔顶部和相邻网片衔接，为舱盖、抛壳口、激光告警器、APS 雷达和拦截弹发射口留出空间。
 - `[T-72B3A]` 下的 `Summer Camouflage Net`、`Winter Camouflage Net` 和 `Winter Paint` 分别控制春夏网、雪地网和冬季涂装，默认均为 `true`。关闭冬季涂装仍保留雪地材质修正。
 
-[![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.38/docs/images/b3a-winter-4k.png)
+[![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.40/docs/images/b3a-winter-4k.png)
 
 **可单独更新或卸载**　共存插件仍由 [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) 独立维护，无需安装 T-72。B3A 也可单独使用，或与 [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989) 同时安装。只需要载具时，仅合并 `Mods`。
 
+## v0.2.40
+
+修复新版游戏中成功拦截后出现的大片彩色渲染异常。竞技场-M 拦截时显示短暂的空爆、火星和烟雾，进入战后回放时清理临时特效。
+
+12 枚拦截弹的外观改为哑光灰橄榄色。X 光配色、携弹量和拦截设置保持原样。
+
+| 成功拦截 | 拦截弹近景 |
+| :---: | :---: |
+| [![成功拦截](docs/images/arena-airburst.jpg)](docs/images/arena-airburst.jpg) | [![拦截弹近景](docs/images/arena-load.jpg)](docs/images/arena-load.jpg) |
+
 ## 安装
+
+**通过 GHPC 模组管理器安装**　管理器只安装 `Mods` 下的载具文件。如需共存插件，另将 [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) 装到 `Plugins`，只保留一份。
 
 测试环境为 Windows x64、GHPC `0.1.0-alpha+20261222` 和 MelonLoader `0.7.1 Open-Beta`。
 
 1. 为 GHPC 安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，然后退出游戏。
-2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.38)，在 **Assets** 下下载 **`T-72B3A-0.2.38-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
+2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.40)，在 **Assets** 下下载 **`T-72B3A-0.2.40-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
 3. 将 `Mods` 和 `Plugins` 两个文件夹合并到 `Gunner HEAT PC\Bin`。`GHPCModBridge.dll` 只放在 `Plugins` 中，便于它在载具模组之前启动。
 4. 启动游戏，在载具选择界面选择 **T-72B3A**，或进入展示关卡查看车辆。
 

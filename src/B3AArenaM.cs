@@ -15,6 +15,24 @@ namespace B3AMod
     {
         internal bool Spent;
         Renderer visual;
+        Material diagram, paint;
+        bool? showingDiagram;
+
+        internal void SetPaint(Material finish)
+        {
+            if (!visual || !finish) return;
+            if (!diagram) diagram = visual.sharedMaterial;
+            paint = finish;
+            showingDiagram = null;
+        }
+
+        internal void Restore()
+        {
+            if (visual && diagram) visual.sharedMaterial = diagram;
+            paint = null;
+            showingDiagram = null;
+        }
+
         void Awake()
         {
             visual = GetComponent<Renderer>();
@@ -32,6 +50,11 @@ namespace B3AMod
             if (visual == null)
                 return;
             bool xray = AarController.ShowXray;
+            if (showingDiagram != xray && paint && diagram)
+            {
+                visual.sharedMaterial = xray ? diagram : paint;
+                showingDiagram = xray;
+            }
             bool hide = Spent || (xray && !B3AXrayDisplay.Full);
             visual.enabled = !hide;
             visual.forceRenderingOff = hide;
@@ -114,6 +137,23 @@ namespace B3AMod
         }
 
         bool ready, faulted;
+        Material exteriorPaint;
+        // One finish for this vehicle's twelve exposed rounds. Keep the
+        // diagram material intact, including for vehicles sharing the model.
+        Material RoundPaint()
+        {
+            if (exteriorPaint) return exteriorPaint;
+            var shader = Shader.Find("Standard");
+            if (!shader || !shader.isSupported) return null;
+            exteriorPaint = new Material(shader) {
+                name = "Arena-M matte olive grey", color = new Color(.235f, .245f, .185f, 1)
+            };
+            exteriorPaint.SetFloat("_Metallic", .17f);
+            exteriorPaint.SetFloat("_Glossiness", .23f);
+            exteriorPaint.DisableKeyword("_EMISSION");
+            return exteriorPaint;
+        }
+
         float nextBind, nextClean;
         internal static void Arm(Vehicle owner)
         {
@@ -170,6 +210,7 @@ namespace B3AMod
                 var state = model.GetComponent<B3AArenaRound>();
                 if (state == null)
                     state = model.gameObject.AddComponent<B3AArenaRound>();
+                state.SetPaint(RoundPaint());
                 var launch = new GameObject(a.Bone + "_APS_launch").transform;
                 launch.SetParent(frame, false);
                 launch.localPosition = a.Point;
@@ -512,6 +553,9 @@ namespace B3AMod
         void OnDestroy()
         {
             rigs.Remove(this);
+            foreach (var slot in Slots)
+                if (slot.State) slot.State.Restore();
+            if (exteriorPaint) Destroy(exteriorPaint);
             attempts.Clear();
             decisions.Clear();
         }

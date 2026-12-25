@@ -2,6 +2,18 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Downloads](https://github.com/kare984/GHPC-T72B3A/releases)
 
+## v0.2.40
+
+Arena-M now renders a brief airburst with sparks and drifting smoke. Successful interceptions no longer trigger the oversized ground effect seen on the December game build. Temporary effects are cleared when switching to the after-action review.
+
+The twelve countermeasures have a matte olive-grey finish in the exterior view. Their X-ray colours, ammunition count and interception settings are unchanged.
+
+### 中文
+
+修复新版游戏中成功拦截后出现的大片彩色渲染异常。竞技场-M 拦截时显示短暂的空爆、火星和烟雾，进入战后回放时清理临时特效。
+
+12 枚拦截弹的外观改为哑光灰橄榄色。X 光配色、携弹量和拦截设置保持原样。
+
 ## v0.2.38
 
 - Added the 6P50 Kord to weapon selection. Use Smooth Aim in external views or open the K-10T. The IR lamp and the X-ray model now follow the mount.

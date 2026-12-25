@@ -12,7 +12,7 @@ using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(B3AMod.ArenaMod), "T-72B3A", "0.2.38", "KARE")]
+[assembly: MelonInfo(typeof(B3AMod.ArenaMod), "T-72B3A", "0.2.40", "KARE")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 // OnInitializeMelon registers the patches explicitly, including optional ones.
 // Letting the loader also call PatchAll would run the same hooks twice.

@@ -1,112 +1,72 @@
-using System;
-using System.Reflection;
-using GHPC.Effects;
 using UnityEngine;
 
 namespace B3AMod
 {
     internal static class B3AArenaEffects
     {
-        static Material smoke, flash, line;
+        static Material smoke, flash, ember, line;
         internal static Transform ReplayRoot;
-        static GameObject impactPrefab;
-        static AmmoType impactAmmo;
-        static bool Usable(Material material)
-        {
-            return material != null && material.shader != null && material.shader.isSupported && material.shader.name != "Hidden/InternalErrorShader";
-        }
-
-        static GameObject NativeBurst(AmmoType ammo, Vector3 point, Vector3 direction, float scale)
-        {
-            GameObject visual = null;
-            try
-            {
-                if (ammo != impactAmmo || impactPrefab == null)
-                {
-                    impactAmmo = ammo;
-                    impactPrefab = null;
-                    var manager = ParticleEffectsManager.Instance;
-                    var db = manager != null ? effects?.GetValue(manager) as ImpactEffectsDatabaseScriptable : null;
-                    ImpactEffectDataScriptable data;
-                    if (db != null && ammo != null && db.TryGetCachedImpactEffectData(ammo, (ParticleEffectsManager.FusedStatus)1, (ParticleEffectsManager.SurfaceMaterial)12, false, out data) && data != null)
-                        impactPrefab = data.EffectPrefab;
-                }
-
-                if (impactPrefab == null)
-                    return null;
-                // Inactive parent prevents Awake/OnEnable on the copied prefab. Remove
-                // every behaviour/physics/audio component before making particles visible.
-                var root = new GameObject("Arena-M native particle explosion");
-                visual = root;
-                root.SetActive(false);
-                root.transform.SetParent(ReplayRoot, true);
-                root.transform.SetPositionAndRotation(point, Quaternion.LookRotation(direction));
-                var copy = UnityEngine.Object.Instantiate(impactPrefab, root.transform, false);
-                foreach (var c in copy.GetComponentsInChildren<Component>(true))
-                    if (c != null && !(c is Transform) && !(c is ParticleSystem) && !(c is ParticleSystemRenderer) && !(c is Light))
-                        UnityEngine.Object.DestroyImmediate(c);
-                root.transform.localScale = Vector3.one * scale;
-                root.SetActive(true);
-                copy.SetActive(true);
-                foreach (var ps in copy.GetComponentsInChildren<ParticleSystem>(true))
-                {
-                    var main = ps.main;
-                    main.loop = false;
-                    main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-                    main.useUnscaledTime = GHPC.AarController.InAar;
-                    ps.Play();
-                }
-
-                root.AddComponent<B3AArenaFxLifetime>().Seconds = 5;
-                return root;
-            }
-            catch (Exception e)
-            {
-                if (visual != null)
-                    UnityEngine.Object.Destroy(visual);
-                ModLog.Info("[ARENA_M_FX] particle template unavailable: " + e.Message);
-                return null;
-            }
-        }
-
         internal static float WarheadScale(AmmoType ammo)
         {
             return ammo == null ? 1 : Mathf.Clamp(Mathf.Pow(Mathf.Max(.15f, ammo.TntEquivalentKg), 1f / 3f), .85f, 2.4f);
         }
 
-        static readonly FieldInfo effects = typeof(ParticleEffectsManager).GetField("_impactEffectsScriptable", BindingFlags.Instance | BindingFlags.NonPublic);
-        static void Resolve(AmmoType ammo)
+        // A ground-impact prefab includes terrain interaction writers and seasonal
+        // emitters. An airburst owns only its own visible sprites, also in AAR.
+        static void Resolve()
         {
-            // Controlled soft sprites for the supplemental cloud; native prefab FX
-            // above retain their own flipbook animation and renderer materials.
             if (smoke == null)
-                smoke = Fallback("Arena-M smoke fallback", new Color(.35f, .36f, .34f, .55f));
+                smoke = SpriteMaterial("Arena-M smoke", new Color(.35f, .36f, .34f, .55f));
             if (flash == null)
-                flash = Fallback("Arena-M flash fallback", Color.white);
+                flash = SpriteMaterial("Arena-M flash", Color.white);
+            if (ember == null)
+                ember = SpriteMaterial("Arena-M sparks", Color.white);
         }
 
-        static Material Fallback(string name, Color tint)
+        static Material SpriteMaterial(string name, Color tint)
         {
             var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent");
             if (shader == null)
                 return null;
-            var texture = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            const int res = 128;
+            var texture = new Texture2D(res, res, TextureFormat.RGBA32, false);
             texture.name = name;
             texture.wrapMode = TextureWrapMode.Clamp;
-            bool fire = name.Contains("flash");
-            var pixels = new Color[64 * 64];
-            for (int y = 0; y < 64; y++)
-                for (int x = 0; x < 64; x++)
+            bool fire = name.Contains("flash"), spark = name.Contains("sparks");
+            var pixels = new Color[res * res];
+            for (int y = 0; y < res; y++)
+                for (int x = 0; x < res; x++)
                 {
-                    float radius = new Vector2((x - 31.5f) / 31.5f, (y - 31.5f) / 31.5f).magnitude;
-                    float noise = Mathf.PerlinNoise(x * .14f, y * .14f) * .65f + Mathf.PerlinNoise(x * .32f + 7, y * .32f + 11) * .35f;
-                    float alpha = Mathf.Clamp01((1 - radius) * 1.5f + (noise - .5f) * .7f);
-                    float core = Mathf.Clamp01(1 - radius * 1.8f);
-                    pixels[y * 64 + x] = fire ? new Color(1, Mathf.Lerp(.16f, 1, core), Mathf.Lerp(.015f, .9f, core * core), alpha * alpha) : new Color(1, 1, 1, alpha * alpha);
+                    float u = (x + .5f) * (2f / res) - 1, v = (y + .5f) * (2f / res) - 1;
+                    float radius = Mathf.Sqrt(u * u + v * v);
+                    int i = y * res + x;
+                    if (spark)
+                    {
+                        float hot = Mathf.Clamp01(1f - radius);
+                        pixels[i] = new Color(1, .51f + .49f * hot, .09f + .73f * hot * hot, hot * hot);
+                        continue;
+                    }
+                    // Distinct turbulent lobes and a soft perimeter, baked once.
+                    // No scene-colour, terrain or screen-space shader dependency.
+                    float broad = Mathf.PerlinNoise(4.63f + u * 2.9f, 3.91f + v * 2.9f);
+                    float detail = Mathf.PerlinNoise(12.1f + u * 7.4f, 8.35f + v * 7.4f);
+                    float grain = Mathf.PerlinNoise(15.2f + u * 19f, 4.63f + v * 19f);
+                    float curl = (broad - .5f) * .98f + (detail - .5f) * .46f + (grain - .5f) * .23f;
+                    float heat = Mathf.Clamp01(1.04f - 1.22f * radius + curl);
+                    float alpha = Mathf.Clamp01((1f - radius) * 5) * Mathf.SmoothStep(0, 1, heat * 1.3f);
+                    if (fire)
+                    {
+                        float core = Mathf.SmoothStep(0, 1, heat);
+                        pixels[i] = new Color(1, .37f + .63f * core, .047f + .92f * core * core, alpha);
+                    }
+                    else
+                    {
+                        float shade = .79f + .21f * detail;
+                        pixels[i] = new Color(shade, shade, shade, alpha * .83f);
+                    }
                 }
-
             texture.SetPixels(pixels);
-            texture.Apply();
+            texture.Apply(false, true);
             var material = new Material(shader)
             {
                 name = name,
@@ -123,7 +83,7 @@ namespace B3AMod
             return material;
         }
 
-        static void Puff(string name, Vector3 point, Vector3 direction, Material material, int count, float size, float speed, float life)
+        static void Puff(string name, Vector3 point, Vector3 direction, Material material, int count, float size, float speed, float life, bool radial = false, bool sparks = false)
         {
             if (material == null)
                 return;
@@ -146,17 +106,43 @@ namespace B3AMod
             emission.enabled = false;
             var shape = ps.shape;
             shape.enabled = true;
-            shape.shapeType = name.Contains("fireball") || name.Contains("blast cloud") ? ParticleSystemShapeType.Sphere : ParticleSystemShapeType.Cone;
+            shape.shapeType = radial ? ParticleSystemShapeType.Sphere : ParticleSystemShapeType.Cone;
             shape.angle = 20;
-            shape.radius = name.Contains("expanding") ? .55f : .04f;
+            shape.radius = radial ? (sparks ? .14f : Mathf.Clamp(size * .31f, .12f, .62f))
+                : Mathf.Clamp(size * .22f, .04f, .28f);
+            if (sparks)
+                main.gravityModifier = .7f;
+            else
+            {
+                main.startRotation = new ParticleSystem.MinMaxCurve(0, Mathf.PI * 2f);
+                if (material == smoke)
+                {
+                    var growth = ps.sizeOverLifetime;
+                    growth.enabled = true;
+                    growth.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0f, .64f, 1f, 1.8f));
+                    var drag = ps.limitVelocityOverLifetime;
+                    drag.enabled = true;
+                    drag.limit = .65f;
+                    drag.dampen = .055f;
+                    main.gravityModifier = -.05f;
+                }
+            }
             var color = ps.colorOverLifetime;
             color.enabled = true;
             var gradient = new Gradient();
             gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.gray, 1) }, new[] { new GradientAlphaKey(.8f, 0), new GradientAlphaKey(0, 1) });
             color.color = gradient;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = material;
-            r.sortingOrder = material == flash ? 2 : 1;
+            r.sharedMaterial = sparks && ember != null ? ember : material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            if (sparks)
+            {
+                r.renderMode = ParticleSystemRenderMode.Stretch;
+                r.lengthScale = 1.6f;
+                r.velocityScale = .018f;
+            }
+            r.sortingOrder = sparks ? 3 : material == flash ? 2 : 1;
             ps.Play();
             ps.Emit(count);
             go.AddComponent<B3AArenaFxLifetime>().Seconds = life + .5f;
@@ -164,7 +150,7 @@ namespace B3AMod
 
         internal static void Launch(MeshFilter model, Vector3 origin, Vector3 fixedAxis, AmmoType ammo)
         {
-            Resolve(ammo);
+            Resolve();
             Puff("Arena-M launch smoke", origin, fixedAxis, smoke, 20, .35f, 4, .9f);
             Puff("Arena-M launch flash", origin, fixedAxis, flash, 8, .20f, 4, .09f);
             var go = new GameObject("Arena-M launched " + model.name);
@@ -189,14 +175,12 @@ namespace B3AMod
             }
 
             float strength = WarheadScale(ammo);
-            NativeBurst(ammo, point, -incoming, strength);
-            Resolve(ammo);
-            Puff("Arena-M intercept flash", point, -incoming, flash, 28, .7f, 10, .16f);
-            Puff("Arena-M intercept smoke", point, Vector3.up, smoke, 32, .65f, 5, 1.3f);
-            Puff("Arena-M warhead fire", point, incoming, flash, 18, .45f, 8, .32f);
-            Puff("Arena-M warhead breakup", point, Vector3.up, smoke, 24, .28f, 9, 1.8f);
-            Puff("Arena-M expanding fireball", point, Vector3.up, flash, 70, 2.1f * strength, 7 * strength, .55f);
-            Puff("Arena-M expanding blast cloud", point, Vector3.up, smoke, 100, 1.7f * strength, 5 * strength, 3.4f);
+            Resolve();
+            Puff("Arena-M intercept flash", point, -incoming, flash, 7, 2.1f * strength, 6, .11f, true);
+            Puff("Arena-M warhead fire", point, incoming, flash, 12, .65f, 8, .23f);
+            Puff("Arena-M expanding fireball", point, Vector3.up, flash, 24, 1.75f * strength, 5 * strength, .38f, true);
+            Puff("Arena-M casing sparks", point, Vector3.up, flash, 42, .068f, 18 * strength, .36f, true, true);
+            Puff("Arena-M expanding blast cloud", point, Vector3.up, smoke, 58, 1.58f * strength, 5 * strength, 3.4f, true);
             var side = Vector3.Cross(incoming.normalized, Vector3.up).normalized;
             if (side.sqrMagnitude < .1f)
                 side = Vector3.right;
@@ -211,10 +195,11 @@ namespace B3AMod
 
         internal static void Countermeasure(AmmoType ammo, Vector3 origin, Vector3 axis, Vector3 contact)
         {
-            Resolve(ammo);
+            Resolve();
             var burst = origin + axis.normalized * 1.8f;
             var direction = (contact - burst).normalized;
-            Puff("Arena-M countermeasure airburst", burst, direction, flash, 50, 1.6f, 12, .3f);
+            Puff("Arena-M countermeasure airburst", burst, direction, flash, 13, .97f, 10, .21f);
+            Puff("Arena-M countermeasure sparks", burst, direction, flash, 21, .052f, 16, .22f, false, true);
             Puff("Arena-M countermeasure cloud", burst, axis, smoke, 60, .7f, 5, 1.5f);
             var right = Vector3.Cross(direction, Vector3.up).normalized;
             if (right.sqrMagnitude < .1f)
@@ -231,8 +216,8 @@ namespace B3AMod
 
         static void Kinetic(Vector3 point, Vector3 direction)
         {
-            Resolve(null);
-            Puff("Arena-M penetrator impact sparks", point, -direction, flash, 90, .16f, 22, .5f);
+            Resolve();
+            Puff("Arena-M penetrator impact sparks", point, -direction, flash, 58, .076f, 22, .45f, false, true);
             Puff("Arena-M penetrator dust", point, Vector3.up, smoke, 35, .45f, 4, 1.1f);
             var side = Vector3.Cross(direction, Vector3.up).normalized;
             if (side.sqrMagnitude < .1f)
@@ -298,24 +283,15 @@ namespace B3AMod
         internal float Seconds = 1;
         float age;
         bool replay;
-        Light[] lights;
-        float[] intensities;
         void Awake()
         {
             replay = GHPC.AarController.InAar;
-            lights = GetComponentsInChildren<Light>(true);
-            intensities = new float[lights.Length];
-            for (int i = 0; i < lights.Length; i++)
-                intensities[i] = lights[i].intensity;
         }
 
         void Update()
         {
             age += replay ? Time.unscaledDeltaTime : Time.deltaTime;
             gameObject.layer = GHPC.AarController.ShowXray ? 15 : 0;
-            for (int i = 0; lights != null && i < lights.Length; i++)
-                if (lights[i] != null)
-                    lights[i].intensity = intensities[i] * Mathf.Pow(Mathf.Clamp01(1 - age / .2f), 2);
             if (age >= Seconds || (replay && !GHPC.AarController.InAar))
                 Destroy(gameObject);
         }
