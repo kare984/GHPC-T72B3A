@@ -17,6 +17,7 @@
   <ItemGroup>
     <Compile Include="src\*.cs" />
     <EmbeddedResource Include="src\TurretSkins.bytes" LogicalName="B3A.TurretSkins" />
+    <EmbeddedResource Include="src\Sights\*.blk.bytes" LogicalName="B3A.Sights.%(Filename)" />
     <EmbeddedResource Include="src\BackupFrame.png" LogicalName="B3A.BackupFrame.png" />
     <EmbeddedResource Include="src\b3a_seasons.bytes" LogicalName="Kare.Season" />
     <EmbeddedResource Include="src\K10T_reticle_1024_transparent.png" LogicalName="K10T.day.png" />

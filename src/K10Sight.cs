@@ -60,7 +60,9 @@ namespace B3AMod
             return layer;
         }
 
-        internal void Show(bool dark)
+        readonly ReticleLight illumination = new ReticleLight();
+
+        internal void Show(bool dark, GHPC.Camera.CameraSlot slot)
         {
             if (Screen.height <= 0 || Screen.width <= 0)
             {
@@ -85,11 +87,12 @@ namespace B3AMod
                 height = -1;
             }
 
-            if (dark && !glow)
+            bool lit = illumination.Read(slot);
+            if (lit && !glow)
                 glow = Artwork("K10T.glow.png");
-            if (!dark && !day)
+            if (!lit && !day)
                 day = Artwork("K10T.day.png", true);
-            mark.texture = dark ? glow : day;
+            mark.texture = lit ? glow : day;
             mount.color = dark ? new Color(.24f, .27f, .31f, 1f) : Color.white;
             if (height != Screen.height)
             {

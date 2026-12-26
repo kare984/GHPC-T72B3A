@@ -37,11 +37,13 @@ namespace B3AMod
         }
 
         static readonly Color32 BackupInk = new Color32(23, 24, 22, 220);
-        internal static Texture2D Raster(ReticleSO tree, bool day, float fov, int width, int height, bool keepReadable = false, bool backup = false)
+        static readonly Color32 DayInk = new Color32(8, 8, 8, 255);
+        static readonly Color32 LitInk = new Color32(255, 74, 43, 250);
+        internal static Texture2D Raster(ReticleSO tree, bool day, float fov, int width, int height, bool keepReadable = false, bool backup = false, bool maskOnly = false)
         {
             var pixels = new Color32[width * height];
             float scale = Scale(day, fov, height);
-            var color = backup ? BackupInk : day ? new Color32(8, 8, 8, 255) : new Color32(255, 255, 255, 255);
+            var color = maskOnly || !day ? new Color32(255, 255, 255, 255) : backup ? BackupInk : DayInk;
             foreach (var plane in tree.planes)
                 foreach (var element in plane.elements)
                     foreach (var stroke in Lines(element))
@@ -86,7 +88,7 @@ namespace B3AMod
         static Texture2D RasterAround(ReticleSO tree, int size, float scale, float pivotY, bool keepReadable = false)
         {
             var pixels = new Color32[size * size];
-            var color = BackupInk;
+            var color = new Color32(255, 255, 255, 255);
             float half = size * .5f;
             foreach (var plane in tree.planes)
                 foreach (var element in plane.elements)
@@ -252,8 +254,9 @@ namespace B3AMod
             return Mathf.Lerp(ticks[index], ticks[index + 1], division - index);
         }
 
-        internal static void DrawBackup(ReticleSO marks, ReticleSO drum, float fov, float displayRange, float rangeMeters)
+        internal static void DrawBackup(ReticleSO marks, ReticleSO drum, float fov, float displayRange, float rangeMeters, bool lit = false)
         {
+            Color ink = lit ? LitInk : BackupInk;
             var items = B3AInstrumentHud.Preview;
             int width = items == null ? Screen.width : B3AInstrumentHud.PreviewWidth;
             int height = items == null ? Screen.height : B3AInstrumentHud.PreviewHeight;
@@ -265,10 +268,10 @@ namespace B3AMod
                 if (!backupCache.TryGetValue(key, out var texture))
                 {
                     TrimBackupCache();
-                    backupCache[key] = texture = Raster(marks, true, fov, width, height, backup: true);
+                    backupCache[key] = texture = Raster(marks, true, fov, width, height, backup: true, maskOnly: true);
                 }
 
-                B3AInstrumentHud.DrawOriginalReticle(texture);
+                B3AInstrumentHud.DrawOriginalReticle(texture, ink);
             }
 
             if (drum != null && rangeMeters <= BackupDrumMaxRange)
@@ -286,7 +289,7 @@ namespace B3AMod
                 var pivot = new Vector2(width * .5f, height * .5f + BackupDrumPivotY * scale);
                 var rect = new Rect(pivot.x - size * .5f, pivot.y - size * .5f, size, size);
                 bool uses22Artwork = drum.name == "1a40_3bm22_withAC_drum";
-                B3AInstrumentHud.DrawRotatedImage(texture, rect, BackupDrumAngle(displayRange, uses22Artwork));
+                B3AInstrumentHud.DrawRotatedImage(texture, rect, BackupDrumAngle(displayRange, uses22Artwork), ink);
             }
 
             // The edge covers both layers, including the part of the drum
@@ -303,7 +306,7 @@ namespace B3AMod
             backupCache.Clear();
         }
 
-        internal static void Draw(ReticleSO tree, bool day, float fov, float range, bool valid, bool showRange = true)
+        internal static void Draw(ReticleSO tree, bool day, float fov, float range, bool valid, bool showRange = true, bool lit = false)
         {
             if (tree == null)
                 return;
@@ -317,10 +320,13 @@ namespace B3AMod
                     cache.Clear();
                 }
 
-                cache[key] = texture = Raster(tree, day, fov, Screen.width, Screen.height);
+                cache[key] = texture = Raster(tree, day, fov, Screen.width, Screen.height, maskOnly: true);
             }
 
-            B3AInstrumentHud.DrawOriginalReticle(texture);
+            // Tint cached coverage only. The scope mask, panel, and thermal
+            // channel retain their own colours when the player toggles the light.
+            Color ink = day ? (Color)(lit ? LitInk : DayInk) : Color.white;
+            B3AInstrumentHud.DrawOriginalReticle(texture, ink);
             if (!showRange)
                 return;
             var items = B3AInstrumentHud.Preview;

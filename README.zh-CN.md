@@ -1,6 +1,6 @@
 # T-72B3A 载具模组 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.40](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.40/T-72B3A-0.2.40-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
+[English](README.md) · [下载 v0.2.41](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.41/T-72B3A-0.2.41-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **已含共存插件**　把完整包里的 `Mods` 和 `Plugins` 一起解压到 `GHPC.exe` 所在的 `Bin`。随包附带 [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0)，无需另下。已装同版或更新版插件时，只更新 `Mods` 即可。
 
@@ -8,7 +8,7 @@
 
 玩家可在载具选择界面直接选择 T-72B3A。展示关卡会保留原有车辆，场地允许时在 T-80B 或 T-72M1 附近增加一辆 T-72B3A。**任务替换功能默认关闭。**
 
-[![T-72B3A 春夏伪装网，点击查看 4K 实拍](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.40/docs/images/b3a-summer-4k.png)
+[![T-72B3A 春夏伪装网，点击查看 4K 实拍](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-summer-4k.png)
 
 *点击春夏或雪地实拍图，可查看 3840 × 2160 的 PNG 原图。*
 
@@ -25,15 +25,21 @@
 - 车体和炮塔保留底色，在雪地覆盖斑驳的白灰涂装。炮塔顶部和相邻网片衔接，为舱盖、抛壳口、激光告警器、APS 雷达和拦截弹发射口留出空间。
 - `[T-72B3A]` 下的 `Summer Camouflage Net`、`Winter Camouflage Net` 和 `Winter Paint` 分别控制春夏网、雪地网和冬季涂装，默认均为 `true`。关闭冬季涂装仍保留雪地材质修正。
 
-[![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.40/docs/images/b3a-winter-4k.png)
+[![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-winter-4k.png)
 
 **可单独更新或卸载**　共存插件仍由 [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) 独立维护，无需安装 T-72。B3A 也可单独使用，或与 [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989) 同时安装。只需要载具时，仅合并 `Mods`。
 
-## v0.2.40
+## 分划照明
 
-修复新版游戏中成功拦截后出现的大片彩色渲染异常。竞技场-M 拦截时显示短暂的空爆、火星和烟雾，进入战后回放时清理临时特效。
+- 松树-U 日镜、1A40 副镜和车顶 K-10T 可分别开关分划照明。按 `C` 切换副镜，回到主镜时保留原来的照明状态。热像极性和仪表亮度不受影响。
+- 继续优先读取 `Mods/T72B3A/Sights` 下的自定义文件。外置分划缺失或无法解析时，模组会读取内置的同款松树-U 或 1A40 分划。
+- 在当前瞄具中按 **分划照明**（`Reticle Illumination`，默认 `I`）切换黑色和亮红色分划。夜间默认点亮，白天默认关闭。各瞄具独立记忆开关状态，按键跟随游戏设置。
 
-12 枚拦截弹的外观改为哑光灰橄榄色。X 光配色、携弹量和拦截设置保持原样。
+## 竞技场-M
+
+竞技场-M 拦截时显示短暂的空爆、火星和烟雾，进入战后回放时清理临时特效。
+
+12 枚拦截弹的外观为哑光灰橄榄色。X 光配色、携弹量和拦截设置保持原样。
 
 | 成功拦截 | 拦截弹近景 |
 | :---: | :---: |
@@ -46,7 +52,7 @@
 测试环境为 Windows x64、GHPC `0.1.0-alpha+20261222` 和 MelonLoader `0.7.1 Open-Beta`。
 
 1. 为 GHPC 安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，然后退出游戏。
-2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.40)，在 **Assets** 下下载 **`T-72B3A-0.2.40-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
+2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.41)，在 **Assets** 下下载 **`T-72B3A-0.2.41-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
 3. 将 `Mods` 和 `Plugins` 两个文件夹合并到 `Gunner HEAT PC\Bin`。`GHPCModBridge.dll` 只放在 `Plugins` 中，便于它在载具模组之前启动。
 4. 启动游戏，在载具选择界面选择 **T-72B3A**，或进入展示关卡查看车辆。
 
@@ -125,6 +131,6 @@ dotnet build T72B3A.csproj -c Release -p:GameDir="D:\Games\Gunner HEAT PC\Bin"
 ## 素材来源与致谢
 
 - 本模组由 **KARE** 独立制作，属于非官方玩家作品。载具模型与贴图参考了 Gaijin 的《战争雷霆》，整车模型由 KARE 为 GHPC 重新构建。
-- 昼间与热成像瞄具均为本项目重新制作，车载仪表由 KARE 自行设计与制作。
+- 松树-U 和 1A40 使用 MAR1989 的 BLK 分划，KARE 将其适配到 GHPC 并制作车载仪表。
 - 感谢 T-90A 和 T-90M 模组作者提供的开发思路。
 - 本模组在 **OpenAI 的 ChatGPT** 协助下完成，感谢其在程序开发、调试和文档编写方面提供的帮助。

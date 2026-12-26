@@ -39,6 +39,8 @@ namespace B3AMod
         Transform poseRoot;
         ReticleSO dayDisplay, tvDisplay;
         ReticleSO backupDisplay, backupDrum;
+        readonly ReticleLight dayLight = new ReticleLight();
+        readonly ReticleLight backupLight = new ReticleLight();
         string backupFile, reticleFolder;
         bool backupRangeInitialized;
         float backupRange, backupRangeVelocity;
@@ -59,11 +61,6 @@ namespace B3AMod
         Vector3 telemetryMinToTarget, telemetryCenter, telemetryTargetVel;
         bool telemetryFinished, telemetryActive, telemetryCenterValid;
         bool lockOrigPointStab, lockOrigInertiaVertical, lockOrigCounterMotion, lockOrigHorizontalOnly, leadFlagsCaptured;
-        ReticleMesh backupReticle;
-        ReticleSO backupTree;
-        SkinnedMeshRenderer backupRenderer;
-        Vector3 nativeReticleLocalPos, nativeReticleWorldScale;
-        Quaternion nativeReticleLocalRot = Quaternion.identity;
         Vector3 referenceVelocity;
         bool holdingCommanderPoint;
         Vector3 commanderPoint, commanderForward;
@@ -264,8 +261,6 @@ namespace B3AMod
 
         void OnDestroy()
         {
-            if (backupTree != null)
-                Destroy(backupTree);
             if (backupDisplay != null)
                 Destroy(backupDisplay);
             if (backupDrum != null)
@@ -417,17 +412,6 @@ namespace B3AMod
         {
             string folder = Path.Combine(MelonEnvironment.GameRootDirectory, "Mods", "T72B3A", "Sights");
             reticleFolder = folder;
-            // Keep the original T-72/1A40 reticle tree before the day optic is
-            // replaced; the backup sight uses it so GHPC's own range-scale
-            // alignment (VerticalRange/RotaryRange) drives the 1A40 scale.
-            var nativeTree = day != null && day.reticleMesh != null ? day.reticleMesh.reticleSO : null;
-            if (nativeTree != null && day.slot != null)
-            {
-                var rt = day.reticleMesh.transform;
-                nativeReticleLocalPos = day.slot.transform.InverseTransformPoint(rt.position);
-                nativeReticleLocalRot = Quaternion.Inverse(day.slot.transform.rotation) * rt.rotation;
-                nativeReticleWorldScale = rt.lossyScale;
-            }
 
             // Parse before touching the working native sights.
             var dayTree = SosnaReticle.Build(Path.Combine(folder, "sosna_day_NOFOV.blk"), false, day.reticleMesh.reticleSO);
@@ -573,8 +557,6 @@ namespace B3AMod
             if (fcs.UseDeltaD && !fcs.ActiveDeltaD)
                 SosnaManualRange.ActiveDeltaD.SetValue(fcs, true);
             SyncBackupReticle();
-            if (backupDisplay == null)
-                InstallBackupReticle(nativeTree);
             ModLog.Info("[SOSNA_FCS] UseDeltaD=" + fcs.UseDeltaD + " ActiveDeltaD=" + fcs.ActiveDeltaD + " stabMode=" + fcs.CurrentStabMode + " pointStabVertical=" + fcs.PointStabIncludesVertical + " gateAngle=" + fcs.FireGateAngle + " backupReticle=" + (backupFile ?? "none"));
             // Accurate Delta-D holds AimPoint. Vector-mode input updates only
             // AimWorldVector, so the following native update undoes every input.
@@ -1302,76 +1284,6 @@ namespace B3AMod
             renderPasses.Clear();
         }
 
-        void MountBackupReticle(Transform graticule, CameraSlot slot)
-        {
-            graticule.SetParent(slot.transform, false);
-            graticule.localPosition = nativeReticleLocalPos;
-            graticule.localRotation = nativeReticleLocalRot;
-            var scale = slot.transform.lossyScale;
-            graticule.localScale = new Vector3(Mathf.Abs(scale.x) > .000001f ? nativeReticleWorldScale.x / scale.x : 1f, Mathf.Abs(scale.y) > .000001f ? nativeReticleWorldScale.y / scale.y : 1f, Mathf.Abs(scale.z) > .000001f ? nativeReticleWorldScale.z / scale.z : 1f);
-        }
-
-        void InstallBackupReticle(ReticleSO nativeTree)
-        {
-            if (nativeTree == null || backups.Count == 0 || day == null || day.reticleMesh == null)
-                return;
-            var go = new GameObject("B3A 1A40 native reticle");
-            go.SetActive(false);
-            ReticleSO tree = null;
-            try
-            {
-                MountBackupReticle(go.transform, backups[0]);
-                go.layer = day.reticleMesh.gameObject.layer;
-                var renderer = go.AddComponent<SkinnedMeshRenderer>();
-                var mesh = go.AddComponent<ReticleMesh>();
-                // The artwork is read-only. Copy the lists without serializing
-                // their managed references. Each mesh owns its alignment bones.
-                tree = ScriptableObject.CreateInstance<ReticleSO>();
-                tree.planes.AddRange(nativeTree.planes);
-                tree.lights.AddRange(nativeTree.lights);
-                tree.name = "B3A 1A40 native";
-                mesh.reticleSO = tree;
-                mesh.smoothTime = .04f;
-                mesh.maxSpeed = 100000f;
-                // Generate before enabling. Native OnEnable reuses a populated
-                // renderer, including when the slot starts inactive.
-                mesh.Load();
-                if (renderer.sharedMesh == null || renderer.sharedMesh.vertexCount == 0)
-                    throw new InvalidDataException("empty 1A40 reticle mesh");
-                // Keep the rotating range scale. The weapon already applies
-                // the vertical correction, so the crosshair stays centred.
-                var field = typeof(ReticleMesh).GetField("alignFPTs", Private);
-                var align = field?.GetValue(mesh) as System.Collections.IDictionary;
-                if (align == null)
-                    throw new InvalidDataException("reticle alignment unavailable");
-                align.Remove(ReticleTree.GroupBase.Alignment.VerticalRange);
-                renderer.enabled = false;
-                go.SetActive(true);
-                backupRenderer = renderer;
-                backupReticle = mesh;
-                backupTree = tree;
-                ModLog.Info("[SOSNA_BACKUP] native 1A40 reticle ready from " + nativeTree.name);
-            }
-            catch (Exception e)
-            {
-                go.SetActive(false);
-                if (Application.isPlaying)
-                {
-                    Destroy(go);
-                    if (tree != null)
-                        Destroy(tree);
-                }
-                else
-                {
-                    DestroyImmediate(go);
-                    if (tree != null)
-                        DestroyImmediate(tree);
-                }
-
-                ModLog.Info("[SOSNA_BACKUP] using local artwork for backup sight: " + e.Message);
-            }
-        }
-
         void UpdateReferenceVelocity()
         {
             if (fcs == null)
@@ -1865,18 +1777,6 @@ namespace B3AMod
             if (backupFile == wanted)
                 return;
             string path = Path.Combine(reticleFolder, wanted);
-            if (!File.Exists(path))
-                path = Path.Combine(reticleFolder, "1a40_3bm42_withAC.blk");
-            if (!File.Exists(path))
-            {
-                if (backupFile != wanted)
-                {
-                    backupFile = wanted;
-                    ModLog.Info("[SOSNA_BACKUP] reticle file missing: " + path);
-                }
-
-                return;
-            }
 
             try
             {
@@ -1920,7 +1820,7 @@ namespace B3AMod
                     SyncBackupReticle();
                     float rangeMeters = fcs.CurrentRange;
                     float displayRange = AnimateBackupRange(rangeMeters, Time.deltaTime);
-                    SosnaDisplay.DrawBackup(backupDisplay, backupDrum, slot.CurrentFov, displayRange, rangeMeters);
+                    SosnaDisplay.DrawBackup(backupDisplay, backupDrum, slot.CurrentFov, displayRange, rangeMeters, backupLight.Read(slot));
                 }
                 finally
                 {
@@ -1940,7 +1840,7 @@ namespace B3AMod
                 bool panelEnabled = B3APlayerPreferences.InstrumentEnabled("FCS Panel Enabled");
                 bool panel = panelEnabled && B3AInstrumentHud.FcsAvailable(lang, tint);
                 B3AInstrumentHud.DrawScopeMask(thermal);
-                SosnaDisplay.Draw(slot == day.slot ? dayDisplay : tvDisplay, slot == day.slot, slot.CurrentFov, fcs.ReportedRange, !fcs.RangeInvalid, !panel);
+                SosnaDisplay.Draw(slot == day.slot ? dayDisplay : tvDisplay, slot == day.slot, slot.CurrentFov, fcs.ReportedRange, !fcs.RangeInvalid, !panel, slot == day.slot && dayLight.Read(slot));
                 B3AInstrumentHud.DrawScopeFrame(thermal);
                 var active = input?.CurrentPlayerWeapon;
                 var weapon = active?.Weapon ?? fcs.CurrentWeaponSystem;
@@ -1971,7 +1871,6 @@ namespace B3AMod
         }
 
         readonly B3ABackupFrame backupFrame = new B3ABackupFrame();
-        bool BackupMeshReady => backupReticle != null && backupRenderer != null && backupRenderer.sharedMesh != null && backupRenderer.sharedMesh.vertexCount > 0;
 
         // The scale uses the accepted range. The fixed reticle and camera pose
         // do not move while the displayed drum catches up.
@@ -2001,19 +1900,6 @@ namespace B3AMod
             foreach (var surround in backupSurrounds)
                 if (surround != null && surround.activeSelf)
                     surround.SetActive(false);
-            if (backupRenderer == null)
-                return;
-            var slot = CameraSlot.ActiveInstance;
-            show = show && backupDisplay == null && BackupMeshReady && slot != null && backups.Contains(slot) && fcs != null && IsPlayerVehicle() && B3AScopeCanvas.CanShow(PlayerInput.Instance);
-            if (show)
-            {
-                if (backupReticle.transform.parent != slot.transform)
-                    MountBackupReticle(backupReticle.transform, slot);
-                backupReticle.SetRange(fcs.CurrentAmmoType, fcs.ReportedRange, !backupRenderer.enabled);
-            }
-
-            if (backupRenderer.enabled != show)
-                backupRenderer.enabled = show;
         }
 
         void DrawScopeBookmark(CameraSlot slot, PlayerInput input, string tint, bool panelEnabled, bool panel, bool thermal)

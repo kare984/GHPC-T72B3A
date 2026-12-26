@@ -2,6 +2,16 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Downloads](https://github.com/kare984/GHPC-T72B3A/releases)
 
+## v0.2.41
+
+- 松树-U 日镜、1A40 副镜和车顶 K-10T 可分别开关分划照明。按 `C` 切换副镜，回到主镜时保留原来的照明状态。热像极性和仪表亮度不受影响。
+- 继续优先读取 `Mods/T72B3A/Sights` 下的自定义文件。外置分划缺失或无法解析时，模组会读取内置的同款松树-U 或 1A40 分划。
+- 在当前瞄具中按 **分划照明**（`Reticle Illumination`，默认 `I`）切换黑色和亮红色分划。夜间默认点亮，白天默认关闭。各瞄具独立记忆开关状态，按键跟随游戏设置。
+
+- The Sosna-U day sight, 1A40 backup and K-10T have separate illumination switches. Press `C` for the backup. Returning to the main sight preserves its switch state. Thermal polarity and instrument brightness are unchanged.
+- Custom files under `Mods/T72B3A/Sights` take priority. If a reticle is missing or fails to parse, the mod loads a bundled copy of the corresponding Sosna-U or 1A40 artwork.
+- Press **Reticle Illumination** (default `I`) in the active sight to switch between dark and illuminated red markings. Illumination starts on at night and off by day. Each sight remembers its own setting and uses your GHPC key binding.
+
 ## v0.2.40
 
 Arena-M now renders a brief airburst with sparks and drifting smoke. Successful interceptions no longer trigger the oversized ground effect seen on the December game build. Temporary effects are cleared when switching to the after-action review.

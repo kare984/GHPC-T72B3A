@@ -1,6 +1,6 @@
 # T-72B3A for Gunner, HEAT, PC!
 
-[简体中文](README.zh-CN.md) · [Download v0.2.40](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.40/T-72B3A-0.2.40-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
+[简体中文](README.zh-CN.md) · [Download v0.2.41](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.41/T-72B3A-0.2.41-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **Mod Bridge included** · Extract both `Mods` and `Plugins` into the `Bin` folder next to `GHPC.exe`. The full ZIP includes [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0). If you already have that version or a newer one, update only `Mods`.
 
@@ -8,7 +8,7 @@
 
 The T-72B3A is available in the vehicle selector. The showcase adds one vehicle near the T-80B or T-72M1 when space permits. **Mission replacement is optional and disabled by default.**
 
-[![T-72B3A in summer netting, select for the 4K original](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.40/docs/images/b3a-summer-4k.png)
+[![T-72B3A in summer netting, select for the 4K original](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-summer-4k.png)
 
 *Select either seasonal view for the original 3840 × 2160 PNG.*
 
@@ -25,13 +25,19 @@ Press C to use the 1A40 backup sight. In thermal view, press X to toggle target 
 - Patchy winter whitewash leaves some of the original paint visible. The expanded turret net clears the hatches, ejection port, laser receivers, APS radar and interceptor ports.
 - Set `Summer Camouflage Net`, `Winter Camouflage Net` and `Winter Paint` independently under `[T-72B3A]`. All three default to `true`. The snow material fix also works with winter paint off.
 
-[![T-72B3A in winter camouflage on the snowy range](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.40/docs/images/b3a-winter-4k.png)
+[![T-72B3A in winter camouflage on the snowy range](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-winter-4k.png)
 
 **Independent updates** · [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) is still maintained separately and works without any T-72. B3A also runs alone or alongside [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989). For the vehicle alone, install just `Mods`.
 
-## v0.2.40
+## Sight illumination
 
-Arena-M now renders a brief airburst with sparks and drifting smoke. Successful interceptions no longer trigger the oversized ground effect seen on the December game build. Temporary effects are cleared when switching to the after-action review.
+- The Sosna-U day sight, 1A40 backup and K-10T have separate illumination switches. Press `C` for the backup. Returning to the main sight preserves its switch state. Thermal polarity and instrument brightness are unchanged.
+- Custom files under `Mods/T72B3A/Sights` take priority. If a reticle is missing or fails to parse, the mod loads a bundled copy of the corresponding Sosna-U or 1A40 artwork.
+- Press **Reticle Illumination** (default `I`) in the active sight to switch between dark and illuminated red markings. Illumination starts on at night and off by day. Each sight remembers its own setting and uses your GHPC key binding.
+
+## Arena-M
+
+Arena-M renders a brief airburst with sparks and drifting smoke. Successful interceptions no longer trigger the oversized ground effect seen on the December game build. Temporary effects are cleared when switching to the after-action review.
 
 The twelve countermeasures have a matte olive-grey finish in the exterior view. Their X-ray colours, ammunition count and interception settings are unchanged.
 
@@ -46,7 +52,7 @@ The twelve countermeasures have a matte olive-grey finish in the exterior view. 
 Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1 Open-Beta`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC and close the game.
-2. Download **`T-72B3A-0.2.40-full.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.40). GitHub's `Source code` archives omit the runtime assets.
+2. Download **`T-72B3A-0.2.41-full.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.41). GitHub's `Source code` archives omit the runtime assets.
 3. Merge `Mods` and `Plugins` into `Gunner HEAT PC\Bin`. Keep `GHPCModBridge.dll` only in `Plugins` so it can load before the vehicle mods.
 4. Launch GHPC and select **T-72B3A** or open the vehicle showcase.
 
@@ -125,6 +131,6 @@ The bundled plugin builds separately from the [GHPC Mod Bridge 0.1.0 source](htt
 ## Asset sources and acknowledgments
 
 - **KARE** developed this unofficial mod and rebuilt the vehicle model for GHPC using models and textures from Gaijin's *War Thunder* as visual references.
-- The day and thermal sights were rebuilt for this project. The instrument panels are original work by KARE.
+- KARE adapted MAR1989’s Sosna-U and 1A40 BLK artwork for GHPC and designed the instrument panels.
 - Thanks to the authors of the T-90A and T-90M mods for the development ideas they shared.
 - This mod was completed with assistance from **OpenAI's ChatGPT**. Special thanks for help with programming, debugging and documentation.

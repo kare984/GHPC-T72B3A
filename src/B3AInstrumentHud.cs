@@ -396,18 +396,18 @@ namespace B3AMod
             Ink = old;
         }
 
-        internal static void DrawOriginalReticle(Texture texture)
+        internal static void DrawOriginalReticle(Texture texture, Color? tint = null)
         {
             var old = Ink;
-            Ink = Color.white;
+            Ink = tint ?? Color.white;
             Draw(new Rect(0, 0, Width, Height), texture);
             Ink = old;
         }
 
-        internal static void DrawRotatedImage(Texture texture, Rect rect, float angle)
+        internal static void DrawRotatedImage(Texture texture, Rect rect, float angle, Color? tint = null)
         {
             var old = Ink;
-            Ink = Color.white;
+            Ink = tint ?? Color.white;
             Rotated(rect, texture, angle);
             Ink = old;
         }

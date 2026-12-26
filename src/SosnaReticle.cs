@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using System.Globalization;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -52,7 +53,30 @@ namespace B3AMod
 
         internal static ReticleSO Build(string path, bool thermal, ReticleSO fontHost, bool skipMoving = false, string name = null, bool movingOnly = false)
         {
-            string raw = File.ReadAllText(path);
+            string file = Path.GetFileName(path);
+            if (File.Exists(path))
+            {
+                try
+                {
+                    return Parse(File.ReadAllText(path), thermal, fontHost, skipMoving, name, movingOnly);
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is FormatException ||
+                                          e is OverflowException || e is InvalidDataException)
+                {
+                    ModLog.Info("[SOSNARETICLE] Cannot read " + file + " (" + e.GetType().Name + ")");
+                }
+            }
+            // Keep user overrides in Sights. An incomplete installation still
+            // gets the matching Sosna or 1A40 artwork for this channel and round.
+            ModLog.Info("[SOSNARETICLE] Using embedded " + file);
+            using (var source = typeof(SosnaReticle).Assembly.GetManifestResourceStream("B3A.Sights." + file))
+            using (var data = new GZipStream(source ?? throw new FileNotFoundException(file), CompressionMode.Decompress))
+            using (var reader = new StreamReader(data))
+                return Parse(reader.ReadToEnd(), thermal, fontHost, skipMoving, name, movingOnly);
+        }
+
+        static ReticleSO Parse(string raw, bool thermal, ReticleSO fontHost, bool skipMoving, string name, bool movingOnly)
+        {
             // The source's animated 0000 glyphs are replaced by the actual game
             // range readout; War Thunder radial-movement scripts are not executed.
             if (thermal)
@@ -201,7 +225,10 @@ namespace B3AMod
             }
 
             if (group.elements.Count < 19)
-                throw new InvalidDataException("Sosna reticle has too few valid strokes");
+            {
+                UnityEngine.Object.Destroy(tree);
+                throw new InvalidDataException("Sight has too few valid strokes");
+            }
             ModLog.Info("[SOSNARETICLE] " + tree.name + " elements=" + group.elements.Count + " unsupportedFontLabels=" + unsupportedText + " originalScreenMasksOmitted=1");
             return tree;
         }
