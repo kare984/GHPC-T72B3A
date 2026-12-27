@@ -21,11 +21,10 @@ using UnityEngine.Rendering;
 namespace B3AMod
 {
     [DefaultExecutionOrder(5)]
-    internal sealed class SosnaFireControl : MonoBehaviour
+    internal sealed partial class SosnaFireControl : MonoBehaviour
     {
         internal static readonly Vector3 DayWindow = new Vector3(-.211347866f, 2.157483864f, -.644700480f);
         internal static readonly Vector3 ThermalWindow = new Vector3(-.211224675f, 2.157522774f, -.763853216f);
-        internal static readonly Vector3 CommanderWindow = new Vector3(-.849581f, 2.249438f, .588770f);
         internal static readonly Vector3 BackupGlass = new Vector3(-.677085781f, 1.982582664f, -.487482691f);
         internal static readonly Vector3 BackupNormal = new Vector3(-.999737263f, -.022921436f, 0);
         // Match the native peri_basic surround's 0.187 m eye-to-window offset.
@@ -37,7 +36,7 @@ namespace B3AMod
         readonly Dictionary<CameraSlot, Vector3> anchorPositions = new Dictionary<CameraSlot, Vector3>();
         readonly List<GameObject> backupSurrounds = new List<GameObject>();
         Transform poseRoot;
-        ReticleSO dayDisplay, tvDisplay;
+        ReticleSO dayDisplay, tvDisplay, commandDisplay;
         ReticleSO backupDisplay, backupDrum;
         readonly ReticleLight dayLight = new ReticleLight();
         readonly ReticleLight backupLight = new ReticleLight();
@@ -46,14 +45,14 @@ namespace B3AMod
         float backupRange, backupRangeVelocity;
         Vehicle lockedTarget;
         float lockLostTime;
-        Vector3 lockOffset, lockLastSetAim, lockLastCenter, lockVelocity;
+        Vector3 lockLocalPoint, lockLastSetAim, lockLastCenter, lockVelocity;
         float lockLastCenterTime;
         bool lockVelValid;
         bool lockLeadLogged, lockLeadVectorLogged;
         Vector3 lockVisualVelocity;
         bool lockVisualValid;
         float lockEngagedTime;
-        Quaternion lockCommanderOffset = Quaternion.identity, lockCommanderLastRot = Quaternion.identity;
+        Quaternion lockCommanderLastRot = Quaternion.identity;
         bool lockCommanderInit;
         WeaponSystem telemetryWeapon;
         LiveRound telemetryRound;
@@ -232,6 +231,14 @@ namespace B3AMod
             control.born = Time.time;
         }
 
+        // Native FLIR matches horizontal FOV. A 16:9 target on a 4:3 display
+        // leaves unrendered strips at the top and bottom of the sight glass.
+        static int SensorWidth()
+        {
+            float aspect = Screen.width / Mathf.Max(1f, Screen.height);
+            return Mathf.Clamp(2 * Mathf.CeilToInt(540f * aspect), 2, 1920);
+        }
+
         void OnEnable()
         {
             Camera.onPreCull += BeforeRender;
@@ -246,6 +253,7 @@ namespace B3AMod
             Camera.onPreRender -= BeforeDraw;
             Camera.onPostRender -= AfterRender;
             CameraSlot.ActiveInstanceChanged -= OnSlotChanged;
+            StopCommanderSight();
             SetPlayerGate(false);
             scopeCanvas.Hide();
             UpdateBackupPresentation(false);
@@ -306,7 +314,7 @@ namespace B3AMod
                 {
                     Install();
                     installed = true;
-                    ModLog.Info("[SOSNA] installed day=day_NOFOV gunnerThermal=TV_nofov commanderThermalSlots=" + commanders.Count + " ownerScoped=1");
+                    ModLog.Info("[SOSNA] installed day=day_NOFOV gunnerThermal=TV_nofov commanderSlots=" + commanders.Count + " ownerScoped=1");
                 }
                 catch (Exception e)
                 {
@@ -339,14 +347,10 @@ namespace B3AMod
             }
 
             var active = CameraSlot.ActiveInstance;
-            foreach (var slot in commanders)
-                if (slot != null)
-                    slot.transform.position = Position(slot, CommanderWindow);
+            AlignCommander();
             bool commanderView = CommanderView(CameraManager.Instance?.CameraFollow);
-            if (commanderView)
-                CameraManager.MainCam.transform.position = active.transform.position;
-            else if (commanderOverride != null)
-                ReleaseCommander();
+            if (!commanderView && commanderOverride != null)
+                GiveBack();
             // BufferedCameraFollow consumes mouse input in LateUpdate, after
             // PlayerInput.Update. Commit the actual displayed pose before the
             // next frame can fire. A lock owns its own point below.
@@ -380,7 +384,8 @@ namespace B3AMod
                 var thermal = GHPC.Thermals.FLIRCamera.Instance;
                 if (thermal != null)
                 {
-                    thermal.WidthOverride = 1920;
+                    active.FLIRWidth = SensorWidth();
+                    thermal.WidthOverride = active.FLIRWidth;
                     thermal.HeightOverride = 1080;
                     thermal.TextureFiltering = FilterMode.Bilinear;
                     thermal.DoMechanicalScan = false;
@@ -394,7 +399,7 @@ namespace B3AMod
                 foreach (var volume in replacedNightVolumes)
                     if (volume != null)
                         volume.enabled = false;
-            if (showThermal && lockedTarget == null && !backups.Contains(active) && !vehicle.Neutralized)
+            if (showThermal && lockedTarget == null && (!commanderEnabled || HasControl) && !backups.Contains(active) && !vehicle.Neutralized)
                 targetBox.Scan(CameraManager.MainCam, vehicle);
             else
                 targetBox.Clear();
@@ -420,6 +425,7 @@ namespace B3AMod
             CameraSlot donor = null;
             dayDisplay = dayTree;
             tvDisplay = tvTree;
+            commandDisplay = SosnaReticle.Build(Path.Combine(folder, "sosna_u_TV_.blk"), true, day.reticleMesh.reticleSO, false, "B3A_Sosna_TV_monitor");
             ConfigureOptic(day);
             ConfigureOptic(night);
             day.slot.DefaultFov = 12;
@@ -458,16 +464,15 @@ namespace B3AMod
                 MakeThermal(slot, slot.PairedOptic, donor);
                 slot.AllowFreeZoom = false;
                 if (slot.PairedOptic == null)
-                    AddCommanderReticle(slot, tvTree);
+                    AddCommanderReticle(slot, commandDisplay);
                 else
-                    ApplyReticle(slot.PairedOptic, tvTree);
+                    ApplyReticle(slot.PairedOptic, commandDisplay);
             }
 
             poseRoot = TurretPivot.Find(GetComponent<Vehicle>());
             Capture(day.slot, DayWindow + WindowNormal * .035f);
             Capture(night.slot, ThermalWindow + WindowNormal * .035f);
-            foreach (var slot in commanders)
-                Capture(slot, CommanderWindow);
+            BindCommander();
             foreach (var slot in backups)
             {
                 // 1A40-4 is viewed from the main gun sight position.
@@ -704,7 +709,7 @@ namespace B3AMod
                 if (!enabled || failed || slot == null || !IsPlayerVehicle() || !ScopeView() || !CanAim(PlayerInput.Instance))
                     return false;
                 if (commanders.Contains(slot))
-                    return commanderOverride == fcs && commanderOwner == this;
+                    return HasControl;
                 // A slot can remain selected while the camera has detached.
                 return CameraManager.MainCam.transform.parent == slot.transform && CanAlignPupil(CameraManager.Instance?.CameraFollow) && (slot == day.slot || slot == night.slot || backups.Contains(slot));
             }
@@ -772,6 +777,7 @@ namespace B3AMod
             if (!owned && wasPlayerOwned)
             {
                 selectedSight = null;
+                waitForRelease = false;
                 SetPrivate(fcs, "_laseQueued", false);
                 UpdateBackupPresentation(false);
                 scopeCanvas.Hide();
@@ -780,6 +786,7 @@ namespace B3AMod
                     if (volume != null)
                         volume.enabled = false;
                 StopShotTracking();
+                StopCommanderSight();
                 ReleaseLock("lost vehicle");
                 ReleaseCommander();
                 fcs.ReferenceTransform = day.slot.transform;
@@ -822,13 +829,13 @@ namespace B3AMod
         bool CommanderView(NativeCameraFollow follow)
         {
             var slot = CameraSlot.ActiveInstance;
-            if (!enabled || !installed || failed || slot == null || !commanders.Contains(slot) || slot.VisionType != NightVisionType.Thermal || follow == null || !follow.IsCommanderMode || follow.UsingBinoculars || follow.IsInFreeFlyMode || CanAlignPupil(follow) || AarController.InAar || AarController.ShowXray)
+            if (!enabled || !installed || failed || slot == null || !commanderEnabled || !commanders.Contains(slot) || follow == null || !follow.IsCommanderMode || follow.UsingBinoculars || follow.IsInFreeFlyMode || CanAlignPupil(follow) || AarController.InAar || AarController.ShowXray)
                 return false;
             var camera = CameraManager.MainCam;
             if (camera == null || camera != follow.BufferedCamera || follow.TargetObject != slot.transform)
                 return false;
             var thermal = GHPC.Thermals.FLIRCamera.Instance;
-            return thermal == null || thermal.isActiveAndEnabled;
+            return slot != intensifier || thermal == null || thermal.isActiveAndEnabled;
         }
 
         void OnSlotChanged(CameraSlot slot)
@@ -837,25 +844,39 @@ namespace B3AMod
             // left this sight in between, never cast that request from a new one.
             if (installed && fcs != null && IsPlayerVehicle() && selectedSight != null && selectedSight != slot)
                 SetPrivate(fcs, "_laseQueued", false);
+            // The stock T shortcut selects the linked channel before its
+            // camera attaches. Re-enter the same observer-only state.
+            if (!commanderEnabled && !changingSlot && installed && slot && slot == intensifier &&
+                IsPlayerVehicle() && WindowReady && CameraManager.Instance && CameraManager.Instance.ExteriorMode)
+            {
+                head.WasUsingNightMode = false;
+                EnterWindow(CameraManager.Instance, head);
+            }
+            if (commanderEnabled && !changingSlot && !commanders.Contains(slot))
+                StopCommanderSight();
+            if (commanderEnabled && !changingSlot && slot && selectedSight && slot != selectedSight &&
+                commanders.Contains(slot) && commanders.Contains(selectedSight))
+                ZoomIndex.SetValue(slot, Mathf.Clamp(selectedSight.FovIndex, 0, slot.OtherFovs.Length));
+            else
+                holdingCommanderPoint = false;
             selectedSight = OwnSlot(slot) ? slot : null;
-            holdingCommanderPoint = false;
             scopeCanvas.Bookmark.Clear();
             ReleaseLock("slot changed");
             if (commanderOverride != null && !commanders.Contains(slot))
                 ReleaseCommander();
             UpdateBackupPresentation(false);
-            if (!installed || fcs == null || !IsPlayerVehicle() || !OwnSlot(slot))
+            if (!installed || fcs == null || !IsPlayerVehicle() || !OwnSlot(slot) || commanders.Contains(slot))
                 return;
             // A traverse history in the previous camera's coordinate system
             // must not shift a newly selected view's first measured point.
             fcs.ZeroOutLead();
             SetPrivate(fcs, "_lastAngleAdjust", Vector2.zero);
-            if (!commanders.Contains(slot))
-                RefreshLaserPose(fcs);
+            RefreshLaserPose(fcs);
         }
 
         internal void ReleaseCommander()
         {
+            takeoverRequested = false;
             holdingCommanderPoint = false;
             if (commanderOwner == this)
                 commanderOwner = null;
@@ -893,10 +914,8 @@ namespace B3AMod
             var camera = CameraManager.MainCam;
             if (camera != null && commanderOverride == fcs && IsPlayerVehicle() && CommanderView(CameraManager.Instance?.CameraFollow))
             {
-                active.transform.position = Position(active, CommanderWindow);
-                camera.transform.position = active.transform.position;
-                if (commanderOverride == fcs)
-                    ClampViewPitch(camera.transform);
+                AlignCommander();
+                ClampViewPitch(camera.transform);
                 laser.SetPositionAndRotation(camera.transform.position, camera.transform.rotation);
                 fcs.ReferenceTransform = laser;
                 return;
@@ -940,7 +959,7 @@ namespace B3AMod
             var optic = active == night.slot ? night : day;
             var reference = optic.slot.transform;
             Place(optic, optic == night ? ThermalWindow + WindowNormal * .035f : DayWindow + WindowNormal * .035f);
-            if (IsPlayerVehicle() && CommanderView(CameraManager.Instance?.CameraFollow))
+            if (HasControl && IsPlayerVehicle())
                 reference = CameraManager.MainCam.transform;
             var direction = SightDirection(reference.position);
             if (direction.sqrMagnitude > .01f)
@@ -958,7 +977,7 @@ namespace B3AMod
 
         internal void RememberCommanderPoint()
         {
-            if (commanderOverride != fcs || commanderOwner != this || lockedTarget != null || fcs.ReferenceTransform != laser || !fcs.UseDeltaD || !IsFiringSightActive)
+            if (commanderOverride != fcs || commanderOwner != this || fcs.ReferenceTransform != laser || !fcs.UseDeltaD || !IsFiringSightActive)
                 return;
             commanderPoint = fcs.AimPoint;
             commanderForward = laser.forward;
@@ -967,7 +986,7 @@ namespace B3AMod
 
         internal void AimCommander(GHPC.Player.PlayerInput input)
         {
-            if (!CanAim(input) || !CommanderView(CameraManager.Instance?.CameraFollow))
+            if (!takeoverRequested || !CanAim(input) || !CommanderView(CameraManager.Instance?.CameraFollow))
             {
                 if (commanderOverride != null)
                     ReleaseCommander();
@@ -994,7 +1013,8 @@ namespace B3AMod
                 return;
             }
 
-            if (!fcs.ActiveDeltaD || fcs.IsInManualMode)
+            bool pointMode = fcs.ActiveDeltaD && !fcs.IsInManualMode;
+            if (!pointMode)
                 holdingCommanderPoint = false;
             // Translation with no change of look direction must leave the last
             // ranged point in world space. A deliberate pan selects a new point.
@@ -1008,6 +1028,7 @@ namespace B3AMod
             else
                 commanderPoint = laser.position + laser.forward * fcs.CurrentRange;
             commanderForward = laser.forward;
+            holdingCommanderPoint = pointMode;
             weapons.SetAimPosition(weapons.ActiveWeapon.Role, commanderPoint);
         }
 
@@ -1079,7 +1100,7 @@ namespace B3AMod
             slot.WrapFovLevels = false;
             slot.NightSightAtNightOnly = false;
             slot.OverrideFLIRResolution = true;
-            slot.FLIRWidth = 1920;
+            slot.FLIRWidth = SensorWidth();
             slot.FLIRHeight = 1080;
             slot.FLIRFilterMode = FilterMode.Bilinear;
             slot.FLIRBlitMaterialOverride = null;
@@ -1159,7 +1180,7 @@ namespace B3AMod
 
         bool OwnSlot(CameraSlot slot)
         {
-            return slot != null && (day != null && slot == day.slot || night != null && slot == night.slot || commanders.Contains(slot) || backups.Contains(slot));
+            return slot != null && (day != null && slot == day.slot || night != null && slot == night.slot || (commanderEnabled && commanders.Contains(slot)) || backups.Contains(slot));
         }
 
         bool ScopeView()
@@ -1224,7 +1245,7 @@ namespace B3AMod
 
         void BeforeRender(Camera camera)
         {
-            if (!ScopeView())
+            if (commanderEnabled || !ScopeView())
                 return;
             ConfigureDayAA();
             var flir = GHPC.Thermals.FLIRCamera.Instance;
@@ -1315,7 +1336,7 @@ namespace B3AMod
             UpdateReferenceVelocity();
             lockedTarget = target;
             lockLostTime = 0f;
-            lockOffset = Vector3.zero;
+            lockLocalPoint = Vector3.zero;
             lockVelocity = Vector3.zero;
             lockVelValid = false;
             lockLeadLogged = false;
@@ -1323,14 +1344,24 @@ namespace B3AMod
             lockEngagedTime = Time.time;
             lockVisualVelocity = Vector3.zero;
             lockVisualValid = false;
-            lockCommanderOffset = Quaternion.identity;
             lockCommanderLastRot = Quaternion.identity;
             lockCommanderInit = false;
-            if (targetBox.WorldCenter(target, out var center))
+            // Cache the point under the reticle in the target's frame. Visible bounds
+            // can change with a moving gun, antenna or a switch of mesh LOD.
+            var cam = CameraManager.MainCam.transform;
+            var chosen = targetBox.AcquisitionPoint;
+            if (targetBox.WorldBounds(target, out var bounds))
             {
-                lockLastCenter = center;
-                lockLastCenterTime = Time.time;
+                float depth = Vector3.Dot(bounds.center - cam.position, cam.forward);
+                if (fcs != null && fcs.StabsActive && bounds.Contains(fcs.AimPoint))
+                    depth = Vector3.Dot(fcs.AimPoint - cam.position, cam.forward);
+                var projected = cam.position + cam.forward * depth;
+                if (depth > 0f && bounds.Contains(projected))
+                    chosen = projected;
             }
+            lockLocalPoint = target.transform.InverseTransformPoint(chosen);
+            lockLastCenter = chosen;
+            lockLastCenterTime = Time.time;
 
             if (fcs != null)
             {
@@ -1351,19 +1382,22 @@ namespace B3AMod
             {
                 ModLog.Info("[SOSNA_LOCK] " + reason + " " + lockedTarget.name);
                 if (fcs != null && IsPlayerVehicle())
+                {
                     fcs.ZeroOutLead();
+                    if (reason == "unlock")
+                        RememberCommanderPoint();
+                }
             }
 
             lockedTarget = null;
             lockLostTime = 0f;
             lockVelocity = Vector3.zero;
             lockVelValid = false;
-            lockOffset = Vector3.zero;
+            lockLocalPoint = Vector3.zero;
             lockLeadLogged = false;
             lockLeadVectorLogged = false;
             lockVisualVelocity = Vector3.zero;
             lockVisualValid = false;
-            lockCommanderOffset = Quaternion.identity;
             lockCommanderLastRot = Quaternion.identity;
             lockCommanderInit = false;
         }
@@ -1389,8 +1423,12 @@ namespace B3AMod
                 return;
             }
 
-            if (!targetBox.WorldCenter(lockedTarget, out var center))
+            if (!fcs.StabsActive || fcs.CurrentStabMode != StabilizationMode.WorldPoint)
+            {
+                ReleaseLock("stabilization off");
                 return;
+            }
+            Vector3 center = lockedTarget.transform.TransformPoint(lockLocalPoint);
             float now = Time.time, dt = now - lockLastCenterTime;
             // The target's visible centre movement is the ground truth for the
             // point we keep on the reticle; its Chassis.Rigidbody.velocity is
@@ -1438,27 +1476,20 @@ namespace B3AMod
             var reference = fcs.ReferenceTransform;
             if (reference == null)
                 return;
-            // The FCS adjusts its aim point from PlayerInput during Update. Our
-            // delta accumulates the gunner's stick/mouse offset (the reticle can
-            // move inside the lock box) relative to the auto-tracked target.
-            Vector3 delta = fcs.AimPoint - lockLastSetAim;
-            if (delta.sqrMagnitude > 100f)
-                delta = Vector3.zero;
-            Vector3 offset = lockOffset + delta;
-            if (targetBox.WorldBounds(lockedTarget, out var bounds))
-            {
-                Vector3 right = reference.right, up = reference.up;
-                Vector3 ar = new Vector3(Mathf.Abs(right.x), Mathf.Abs(right.y), Mathf.Abs(right.z));
-                Vector3 au = new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z));
-                float halfW = Vector3.Dot(bounds.extents, ar), halfH = Vector3.Dot(bounds.extents, au);
-                float ox = Mathf.Clamp(Vector3.Dot(offset, right), -halfW, halfW);
-                float oy = Mathf.Clamp(Vector3.Dot(offset, up), -halfH, halfH);
-                offset = right * ox + up * oy;
-            }
-
-            lockOffset = offset;
-            fcs.SetAimWorldPosition(center + lockOffset);
+            var delta = fcs.AimPoint - lockLastSetAim;
+            if (delta.sqrMagnitude > 1e-10f && delta.sqrMagnitude <= 100f)
+                center = MoveLock(center, Vector3.ProjectOnPlane(delta, reference.forward));
+            fcs.SetAimWorldPosition(center);
             lockLastSetAim = fcs.AimPoint;
+        }
+
+        Vector3 MoveLock(Vector3 pivot, Vector3 motion)
+        {
+            if (!targetBox.WorldBounds(lockedTarget, out var box))
+                return pivot;
+            var next = box.ClosestPoint(pivot + motion);
+            lockLocalPoint = lockedTarget.transform.InverseTransformPoint(next);
+            return next;
         }
 
         void OnMainGunFired(AmmoType ammo, LiveRound round)
@@ -1560,53 +1591,26 @@ namespace B3AMod
                 return;
             var ct = cam.transform;
             Quaternion current = ct.rotation;
-            if (!lockCommanderInit)
-            {
-                lockCommanderOffset = Quaternion.identity;
-                lockCommanderLastRot = current;
-                lockCommanderInit = true;
-                ModLog.Info("[SOSNA_LOCK] commander lock fcs superlead=" + fcs.SuperleadWeapon + " superelev=" + fcs.SuperelevateWeapon + " range=" + fcs.CurrentRange.ToString("F0") + " deltaD=" + fcs.ActiveDeltaD + " stab=" + fcs.CurrentStabMode);
-            }
-
-            // PlayerInput/NativeCameraFollow have already applied this frame's
-            // mouse rotation to the camera; measure how far it moved from the
-            // rotation we commanded last frame. That delta becomes the manual
-            // "inside the box" offset while the target itself keeps tracking.
-            Quaternion delta = Quaternion.Inverse(lockCommanderLastRot) * current;
-            lockCommanderOffset = lockCommanderOffset * delta;
-            Vector3 off = lockCommanderOffset.eulerAngles;
-            off.x = off.x > 180f ? off.x - 360f : off.x;
-            off.y = off.y > 180f ? off.y - 360f : off.y;
-            off.z = 0f;
-            float dist = Mathf.Max(25f, Vector3.Distance(ct.position, center));
             Vector3 dir = center - ct.position;
             if (dir.sqrMagnitude < 1f)
                 return;
-            Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
-            float yawMax = 2f, pitchMax = 2f;
-            if (targetBox.WorldBounds(lockedTarget, out var bounds))
+            // Keep a linear offset on the target as range changes. Only user
+            // movement since the previous camera update moves that point.
+            if (lockCommanderInit)
             {
-                Vector3 right = look * Vector3.right, up = look * Vector3.up;
-                Vector3 ar = new Vector3(Mathf.Abs(right.x), Mathf.Abs(right.y), Mathf.Abs(right.z));
-                Vector3 au = new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z));
-                float halfW = Vector3.Dot(bounds.extents, ar), halfH = Vector3.Dot(bounds.extents, au);
-                yawMax = Mathf.Atan2(halfW, dist) * Mathf.Rad2Deg;
-                pitchMax = Mathf.Atan2(halfH, dist) * Mathf.Rad2Deg;
+                var motion = current * Vector3.forward - lockCommanderLastRot * Vector3.forward;
+                if (motion.sqrMagnitude > 1e-12f)
+                    center = MoveLock(center, Vector3.ProjectOnPlane(motion, dir) * dir.magnitude);
             }
-
-            off.y = Mathf.Clamp(off.y, -yawMax, yawMax);
-            off.x = Mathf.Clamp(off.x, -pitchMax, pitchMax);
-            lockCommanderOffset = Quaternion.Euler(off.x, off.y, 0f);
-            Quaternion desired = look * lockCommanderOffset;
-            ct.rotation = desired;
+            lockCommanderInit = true;
+            dir = center - ct.position;
+            ct.rotation = Quaternion.LookRotation(dir, Vector3.up);
             ClampViewPitch(ct);
             lockCommanderLastRot = ct.rotation;
             laser.SetPositionAndRotation(ct.position, ct.rotation);
             fcs.ReferenceTransform = laser;
-            Vector3 aim = ct.position + ct.forward * dist;
-            fcs.SetAimWorldPosition(aim);
-            // FixedUpdate applies the tracked range.
-            fcs.TargetRange = dist;
+            fcs.SetAimWorldPosition(center);
+            fcs.TargetRange = dir.magnitude;
             lockLastSetAim = fcs.AimPoint;
         }
 
@@ -1838,30 +1842,36 @@ namespace B3AMod
                 bool thermal = slot.VisionType == NightVisionType.Thermal;
                 string tint = B3AInstrumentHud.Tint(thermal), lang = B3APlayerPreferences.InstrumentLanguage("FCS Panel Language");
                 bool panelEnabled = B3APlayerPreferences.InstrumentEnabled("FCS Panel Enabled");
-                bool panel = panelEnabled && B3AInstrumentHud.FcsAvailable(lang, tint);
-                B3AInstrumentHud.DrawScopeMask(thermal);
-                SosnaDisplay.Draw(slot == day.slot ? dayDisplay : tvDisplay, slot == day.slot, slot.CurrentFov, fcs.ReportedRange, !fcs.RangeInvalid, !panel, slot == day.slot && dayLight.Read(slot));
-                B3AInstrumentHud.DrawScopeFrame(thermal);
+                bool panel = panelEnabled;
+                if (commanders.Contains(slot))
+                {
+                    var current = input?.CurrentPlayerWeapon;
+                    var system = current?.Weapon ?? fcs.CurrentWeaponSystem;
+                    if (thermal)
+                        SosnaDisplay.Draw(commandDisplay, false, slot.CurrentFov, fcs.ReportedRange, !fcs.RangeInvalid, false, false, true);
+                    else
+                        SosnaDisplay.Draw(dayDisplay, true, Mathf.Min(24f, slot.CurrentFov), fcs.ReportedRange, false, false, commanderLight.Read(slot));
+                    B3AInstrumentHud.DrawMonitor(B3APlayerPreferences.CommanderLanguage(), panelEnabled, slot.CurrentFov, fcs.ReportedRange, HasControl && !fcs.RangeInvalid, system, fcs.StabsActive, fcs.TurretPlatform?.Transform ?? transform, vehicle.RootTransform, thermal, SelectorState);
+                    if (thermal && HasControl)
+                        DrawScopeBookmark(slot, input, tint, panelEnabled, panel, true);
+                    else
+                        scopeCanvas.Bookmark.Clear();
+                    GetComponent<B3ALaserWarning>()?.DrawPanel(true, thermal);
+                    return;
+                }
+                else
+                {
+                    SosnaDisplay.Draw(slot == day.slot ? dayDisplay : tvDisplay, slot == day.slot, slot.CurrentFov, fcs.ReportedRange, !fcs.RangeInvalid, !panel, slot == day.slot && dayLight.Read(slot));
+                    B3AInstrumentHud.DrawScopeFrame(thermal);
+                }
                 var active = input?.CurrentPlayerWeapon;
                 var weapon = active?.Weapon ?? fcs.CurrentWeaponSystem;
-                bool ready = weapon != null && weapon.AbleToFire;
-                if (panel)
-                {
-                    var feed = weapon?.Feed;
-                    B3AInstrumentHud.DrawFcs(lang, tint, fcs.ReportedRange, !fcs.RangeInvalid, B3AInstrumentHud.AmmoIndex(weapon?.CurrentAmmoType), feed != null && (feed.Reloading || feed.Cycling), ready, thermal);
-                    if (thermal)
-                        B3AInstrumentHud.DrawWeapon(lang, active != null ? active.Role == WeaponSystemRole.Coaxial : weapon != null && weapon.CurrentAmmoType != null && weapon.CurrentAmmoType.Caliber < 20);
-                }
-
+                bool coax = active != null ? active.Role == WeaponSystemRole.Coaxial : weapon?.CurrentAmmoType?.Caliber < 20;
+                var bearing = B3AInstrumentHud.Azimuth(vehicle.RootTransform, PhysicalGunDirection());
+                B3AInstrumentHud.GunnerConsole(lang, panel, B3APlayerPreferences.InstrumentEnabled("Turret Azimuth Enabled"),
+                    B3APlayerPreferences.InstrumentLanguage("Turret Azimuth Language"),
+                    bearing, fcs.ReportedRange, !fcs.RangeInvalid, weapon, coax, thermal);
                 DrawScopeBookmark(slot, input, tint, panelEnabled, panel, thermal);
-                if (B3APlayerPreferences.InstrumentEnabled("Turret Azimuth Enabled"))
-                {
-                    var vehicle = GetComponent<Vehicle>();
-                    var gun = GetComponentsInChildren<GunBarrelFollow>(true).FirstOrDefault();
-                    var axis = gun != null && gun.BarrelWorldDir.sqrMagnitude > .1f ? gun.BarrelWorldDir : frame.forward;
-                    B3AInstrumentHud.DrawAzimuth(B3APlayerPreferences.InstrumentLanguage("Turret Azimuth Language"), tint, B3AInstrumentHud.Azimuth(vehicle.RootTransform, axis));
-                }
-
                 GetComponent<B3ALaserWarning>()?.DrawPanel(true, thermal);
             }
             finally
@@ -1926,9 +1936,12 @@ namespace B3AMod
                 return;
             }
 
-            var viewport = B3AInstrumentHud.ThermalViewport(Screen.width, Screen.height);
+            var viewport = commanderView ? B3AInstrumentHud.MonitorGlass() : B3AInstrumentHud.ThermalViewport(Screen.width, Screen.height);
+            if (commanderView)
+                viewport = Rect.MinMaxRect(viewport.xMin + viewport.height * .027f, viewport.yMin + viewport.height * .027f,
+                    viewport.xMax - viewport.height * .027f, viewport.yMin + viewport.height * (panelEnabled ? .852f : .973f));
             bool canInput = Application.isFocused && !input.BlockKeyboardInput && IsFiringSightActive && Time.timeScale > 0f;
-            if (canInput && Input.GetKeyDown(KeyCode.X))
+            if (canInput && fcs.StabsActive && Input.GetKeyDown(KeyCode.X))
             {
                 if (lockedTarget != null)
                     ReleaseLock("unlock");
@@ -1969,7 +1982,7 @@ namespace B3AMod
                 }
             }
 
-            if (targetBox.ScreenBounds(camera, out var detected) && B3AScopeBookmark.TryClip(detected, viewport, out var candidate))
+            if (!commanderView && targetBox.ScreenBounds(camera, out var detected) && B3AScopeBookmark.TryClip(detected, viewport, out var candidate))
                 B3AInstrumentHud.DrawCandidate(candidate, tint);
         }
     }

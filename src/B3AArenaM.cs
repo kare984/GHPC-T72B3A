@@ -124,7 +124,7 @@ namespace B3AMod
             return packed;
         }
 
-        internal void DrawInstrument(bool thermal, bool laser)
+        internal void DrawInstrument(bool thermal)
         {
             string style = B3APlayerPreferences.ArenaStyle();
             if (style == "off" || !B3AArenaSettings.Current.enabled || (!ready && !faulted))
@@ -133,7 +133,7 @@ namespace B3AMod
             for (int i = 0; i < panelFlashes.Length; i++)
                 if (panelFlashes[i] > Time.time)
                     mask |= 1 << i;
-            B3AInstrumentHud.DrawArena(B3APlayerPreferences.InstrumentLanguage("Arena Panel Language"), B3AInstrumentHud.Tint(thermal), style == "dial", PanelCounts(), mask, !Owner.Neutralized, faulted || Owner.Neutralized, laser, thermal);
+            B3AInstrumentHud.DrawArena(B3APlayerPreferences.InstrumentLanguage("Arena Panel Language"), B3AInstrumentHud.Tint(thermal), style == "dial", PanelCounts(), mask, !Owner.Neutralized, faulted || Owner.Neutralized);
         }
 
         bool ready, faulted;

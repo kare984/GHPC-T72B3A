@@ -1,6 +1,6 @@
 # T-72B3A 载具模组 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.41](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.41/T-72B3A-0.2.41-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
+[English](README.md) · [下载 v0.2.42](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.42/T-72B3A-0.2.42-full.zip) · [版本说明](CHANGELOG.md) · [问题反馈](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **已含共存插件**　把完整包里的 `Mods` 和 `Plugins` 一起解压到 `GHPC.exe` 所在的 `Bin`。随包附带 [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0)，无需另下。已装同版或更新版插件时，只更新 `Mods` 即可。
 
@@ -8,7 +8,7 @@
 
 玩家可在载具选择界面直接选择 T-72B3A。展示关卡会保留原有车辆，场地允许时在 T-80B 或 T-72M1 附近增加一辆 T-72B3A。**任务替换功能默认关闭。**
 
-[![T-72B3A 春夏伪装网，点击查看 4K 实拍](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-summer-4k.png)
+[![T-72B3A 春夏伪装网，点击查看 4K 实拍](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.42/docs/images/b3a-summer-4k.png)
 
 *点击春夏或雪地实拍图，可查看 3840 × 2160 的 PNG 原图。*
 
@@ -18,14 +18,28 @@
 
 按 C 使用 1A40 副镜，热成像视角下按 X 切换目标锁定。完整变更见[版本说明](CHANGELOG.md)。
 
-## 车长视角与季节外观
+## 车长观察与接管
 
-- 车长视点移回车长塔座圈中心。按 `F` 切到 **6P50 Kord**。在车长或第三人称视角下，按住平滑瞄准（Smooth Aim，默认鼠标右键）并移动鼠标来转动枪架。松开后可独立观察。手动把枪架转向侧后方，前方视野就能让出来。
+车长窗设在模型红外灯下方，初始朝后。按主键盘逗号 `,` 进出，转动视角时只有车长塔随动。转向前方就能看到主炮和炮塔前部。按 `T` 切换日光与热像，在普通舱口按 `T` 也可直接打开车长热像。
+
+- **橙灯亮**　仅观察，可以转动视角和变倍。主炮由炮手控制。
+- **绿灯亮**　选中主炮后按主键盘句号 `.` 接管。此时可以测距和开火，热像下按 `X` 锁定或解除。再按 `.` 交还。切换通道时保留接管，退出车长窗时交还。
+- **红灯亮**　当前无法接管。查看已选择的武器和乘员状态。
+
+激光告警仪位于镜框右侧，左侧依次为接管指示、炮塔方位和装填状态。两键可在下方配置中分别修改，使用不同的 Unity KeyCode 并保留 `T`。
+
+| 车长日光 | 车长热像 |
+| :---: | :---: |
+| [![车长日光](docs/images/b3a-command.jpg)](docs/images/b3a-command.jpg) | [![车长热像](docs/images/b3a-control.jpg)](docs/images/b3a-control.jpg) |
+
+## 舱口、车顶机枪与季节外观
+
+- 在普通舱口或第三人称视角下按 `F` 选中 **6P50 Kord**。按住平滑瞄准键（默认鼠标右键）并移动鼠标可转动枪架，松开后可独立观察。
 - 枪架无稳定器，按 `Shift` 使用 **K-10T**，供弹 50 + 500。同座圈的红外灯随枪架水平转动，内构中的机枪也随外部组件运动。
 - 车体和炮塔保留底色，在雪地覆盖斑驳的白灰涂装。炮塔顶部和相邻网片衔接，为舱盖、抛壳口、激光告警器、APS 雷达和拦截弹发射口留出空间。
 - `[T-72B3A]` 下的 `Summer Camouflage Net`、`Winter Camouflage Net` 和 `Winter Paint` 分别控制春夏网、雪地网和冬季涂装，默认均为 `true`。关闭冬季涂装仍保留雪地材质修正。
 
-[![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-winter-4k.png)
+[![雪地训练场中的 T-72B3A，挂冬季伪装网](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.42/docs/images/b3a-winter-4k.png)
 
 **可单独更新或卸载**　共存插件仍由 [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) 独立维护，无需安装 T-72。B3A 也可单独使用，或与 [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989) 同时安装。只需要载具时，仅合并 `Mods`。
 
@@ -52,7 +66,7 @@
 测试环境为 Windows x64、GHPC `0.1.0-alpha+20261222` 和 MelonLoader `0.7.1 Open-Beta`。
 
 1. 为 GHPC 安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，然后退出游戏。
-2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.41)，在 **Assets** 下下载 **`T-72B3A-0.2.41-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
+2. 打开 [Releases](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.42)，在 **Assets** 下下载 **`T-72B3A-0.2.42-full.zip`**。GitHub 自动生成的 `Source code` 压缩包不含完整运行资源。
 3. 将 `Mods` 和 `Plugins` 两个文件夹合并到 `Gunner HEAT PC\Bin`。`GHPCModBridge.dll` 只放在 `Plugins` 中，便于它在载具模组之前启动。
 4. 启动游戏，在载具选择界面选择 **T-72B3A**，或进入展示关卡查看车辆。
 
@@ -72,6 +86,10 @@ Bin/
 
 ## 车载仪表
 
+| 炮手日镜 | 炮手热像 |
+| :---: | :---: |
+| [![炮手日镜](docs/images/b3a-day.jpg)](docs/images/b3a-day.jpg) | [![炮手热像](docs/images/b3a-thermal.jpg)](docs/images/b3a-thermal.jpg) |
+
 | 激光照射告警 | 竞技场-M |
 | :---: | :---: |
 | [![激光照射告警面板的环形指示区和状态灯](docs/images/laser-zh.png)](docs/images/laser-zh.png) | [![竞技场-M 面板显示四组余量，总数为 12](docs/images/arena-zh.png)](docs/images/arena-zh.png) |
@@ -82,6 +100,8 @@ Bin/
 
 ### 仪表设置
 
+`"Commander Sight Language"` 默认跟随火控面板（`"FCS"`），也可单独选 `"ZH"`、`"EN"` 或 `"RU"`。
+
 首次启动后，游戏会在 `Bin\UserData\MelonPreferences.cfg` 中生成 `[T-72B3A]` 配置段。退出游戏后修改该段内已有的选项。以下示例使用中文面板，并开启激光告警提示音。
 
 ```toml
@@ -90,6 +110,9 @@ Bin/
 "Laser Warning Language" = "ZH"
 "Arena Panel Language" = "ZH"
 "Arena Panel Style" = "Panel"
+"Commander Sight Key" = "Comma"
+"Commander Takeover Key" = "Period"
+"Commander Sight Language" = "FCS"
 ```
 
 两块仪表可分别选择 `"ZH"`（简体中文，默认）、`"EN"`（英文）或 `"RU"`（俄文）。`Arena Panel Style` 可设为 `"Panel"`（图示面板）、`"Dial"`（圆形表盘）或 `"Off"`（隐藏余量表）。

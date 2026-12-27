@@ -28,6 +28,11 @@ namespace B3AMod
         readonly Dictionary<string, ArmorCodexScriptable> materials = new Dictionary<string, ArmorCodexScriptable>();
         float born, nextScan;
         int stablePasses;
+        Mesh cupolaSteel, cupolaGlass;
+        bool hatchBound, shieldBound;
+        Mesh shield;
+        Transform cupolaMount;
+        float retryCupola;
         bool loaded, failed, barrelBound;
         Vehicle owner;
         internal static void Arm(Vehicle vehicle)
@@ -42,7 +47,10 @@ namespace B3AMod
 
         void LateUpdate()
         {
-            if (failed || Time.time - born < 4f || Time.time < nextScan)
+            if (failed)
+                return;
+            PrepareCupola();
+            if (Time.time - born < 4f || Time.time < nextScan)
                 return;
             nextScan = Time.time + 2f;
             if (owner == null)
@@ -54,7 +62,8 @@ namespace B3AMod
                 int before = installed.Count;
                 Scan();
                 stablePasses = installed.Count == before ? stablePasses + 1 : 0;
-                if (Time.time - born >= 20f && stablePasses >= 3 && installed.Count > 0 && barrelBound)
+                if (Time.time - born >= 20f && stablePasses >= 3 && installed.Count > 0 && barrelBound &&
+                    (!cupolaMount || (cupolaSteel && hatchBound)))
                     enabled = false;
             }
             catch (Exception e)
@@ -81,10 +90,148 @@ namespace B3AMod
             loaded = true;
         }
 
+        internal static void TrackCupola(Vehicle vehicle, Transform mount)
+        {
+            Arm(vehicle);
+            var armor = vehicle.GetComponent<B3AExteriorArmor>();
+            armor.cupolaMount = mount;
+            armor.enabled = true;
+        }
+
+        void PrepareCupola()
+        {
+            if (!cupolaMount || (cupolaSteel && hatchBound) || Time.time < retryCupola)
+                return;
+            retryCupola = Time.time + (Time.time - born < 4f ? .25f : 2f);
+            bool added = false;
+            void Bind(string part)
+            {
+                var child = cupolaMount.Find(part);
+                if (!child || !child.TryGetComponent<MeshFilter>(out var mf) || !mf.sharedMesh ||
+                    installed.Contains(mf) || !BindCupola(mf))
+                    return;
+                installed.Add(mf);
+                added = true;
+            }
+            Bind("bone_mg_aa_h_01");
+            Bind("hatch_02");
+            if (added)
+                GroupRegister.Refresh(owner.gameObject);
+        }
+
+        // These parts rotate about the Kord cradle. The prefab is not CPU-readable
+        // during the turret swap. Wait for the same corrected surfaces as the renderer.
+        bool BindCupola(MeshFilter source)
+        {
+            var mesh = B3ATextures.PrepareSurface(source.sharedMesh);
+            if (!mesh.isReadable || !source.transform.parent ||
+                source.transform.parent.name != "bone_mg_aa_h_01" ||
+                source.GetComponentInParent<Vehicle>(true) != owner)
+                return false;
+            const string profile = "Commander cupola";
+            if (source.name == "hatch_02")
+            {
+                Make(source, mesh, profile, 40f, 1f, 1.25f);
+                hatchBound = true;
+                return true;
+            }
+
+            var renderer = source.GetComponent<Renderer>();
+            if (!renderer || mesh.subMeshCount != 3 || cupolaSteel)
+                return false;
+            var slots = renderer.sharedMaterials;
+            if (slots.Length < 3 || !slots[2] || slots[2].name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) < 0)
+                return false;
+            var indices = mesh.GetTriangles(0).Concat(mesh.GetTriangles(1)).ToArray();
+            var pane = mesh.GetTriangles(2);
+            if (indices.Length == 0 || pane.Length == 0)
+                return false;
+            cupolaSteel = Part(mesh, "B3A cupola shell", indices);
+            cupolaGlass = Part(mesh, "B3A commander glass", pane);
+            Make(source, cupolaSteel, profile, 40f, 1f, 1.25f);
+            Make(source, cupolaGlass, "Sight glass", 3f, .1f, .1f);
+            return true;
+        }
+
+        static Mesh Part(Mesh mesh, string label, int[] faces)
+        {
+            var vertices = mesh.vertices;
+            var used = faces.Distinct().ToArray();
+            var local = new int[vertices.Length];
+            for (int i = 0; i < used.Length; i++)
+                local[used[i]] = i;
+            return new Mesh
+            {
+                name = label,
+                indexFormat = mesh.indexFormat,
+                vertices = used.Select(i => vertices[i]).ToArray(),
+                triangles = faces.Select(i => local[i]).ToArray()
+            };
+        }
+
+        // Face runs of the shield casting and trunnion sleeve on the corrected bone_gun mesh.
+        // Reject a changed topology instead of applying the runs to fittings or canvas.
+        static readonly int[] ShieldRuns =
+        {
+            8, 228,  344, 67,  609, 410,  1129, 6,  1213, 186,  1585, 3,
+            1640, 150,  1828, 32,  1914, 6,  1954, 122,  2198, 8,  2238, 74,
+            2370, 2,  2384, 68,  2462, 16,  2506, 4,  2534, 56,  2636, 2,
+            2662, 68,  2740, 18,  2788, 4,  2818, 60,  2954, 68,  3030, 8,
+            3070, 54,  3198, 64,  3274, 12,  3338, 4,  3372, 36,  3482, 52,
+            3544, 12,  3588, 2,  3614, 32,  3714, 52,  3776, 12,  3818, 2,
+            3844, 54,  3956, 4,  3972, 60,  4046, 8,  4080, 38,  4164, 2,
+            4190, 76,  4276, 10
+        };
+
+        bool BindShield(MeshFilter source)
+        {
+            var mesh = B3ATextures.PrepareSurface(source.sharedMesh);
+            if (!mesh || !mesh.isReadable || mesh.vertexCount != 8270)
+                return false;
+            int[] indices = mesh.triangles;
+            uint order = 2166136261u;
+            foreach (int index in indices)
+                order = unchecked((order ^ (uint)index) * 16777619u);
+            if (indices.Length != 4292 * 3 || order != 0xd0dfe3c8u)
+                return false;
+            int[] faces = new int[2252 * 3];
+            int start = 0;
+            for (int i = 0; i < ShieldRuns.Length; i += 2)
+            {
+                int length = ShieldRuns[i + 1] * 3;
+                Array.Copy(indices, ShieldRuns[i] * 3, faces, start, length);
+                start += length;
+            }
+            shield = Part(mesh, "B3A mantlet casting", faces);
+            RetireLegacy(source);
+            Make(source, shield, "Cast gun shield steel", 250f, .9f, .9f);
+            installed.Add(source);
+            return true;
+        }
+
+        void OnDestroy()
+        {
+            if (shield) Destroy(shield);
+            if (cupolaSteel) Destroy(cupolaSteel);
+            if (cupolaGlass) Destroy(cupolaGlass);
+        }
+
         internal void Scan()
         {
             int made = 0;
-            foreach (var source in GetComponentsInChildren<MeshFilter>(true))
+            var sources = GetComponentsInChildren<MeshFilter>(true);
+            if (!shieldBound)
+            {
+                var gun = sources.FirstOrDefault(x => x && x.name == "bone_gun" &&
+                    x.transform.parent && x.transform.parent.name == "GunTrunnion" &&
+                    x.GetComponentInParent<Vehicle>(true) == owner);
+                if (gun && BindShield(gun))
+                {
+                    shieldBound = true;
+                    made++;
+                }
+            }
+            foreach (var source in sources)
             {
                 if (source == null || source.sharedMesh == null || source.GetComponentInParent<B3AExteriorPiece>(true) != null || installed.Contains(source))
                     continue;
@@ -118,7 +265,7 @@ namespace B3AMod
                     ke = .9f;
                     ce = .9f;
                 }
-                else if (n == "gun_trunnion_xray")
+                else if (!shieldBound && n == "gun_trunnion_xray")
                 {
                     id = "interior_" + n;
                     profile = "Cast gun shield steel";
@@ -131,6 +278,11 @@ namespace B3AMod
                 var entries = shapes.Where(p => p.Key.StartsWith(id + "__s", StringComparison.Ordinal)).ToArray();
                 if (entries.Length == 0)
                     continue;
+                if (n == "gun_trunnion_xray")
+                {
+                    shieldBound = true;
+                    ModLog.Info("[EXTERIOR_ARMOR] mantlet mesh unavailable, using trunnion proxy");
+                }
                 RetireLegacy(source);
                 foreach (var entry in entries)
                 {
@@ -148,7 +300,7 @@ namespace B3AMod
             }
 
             if (made > 0)
-                GroupRegister.Run(owner.gameObject);
+                GroupRegister.Refresh(owner.gameObject);
             if (made > 0)
                 ModLog.Info("[EXTERIOR_ARMOR] new surfaces=" + made + " sourceParts=" + installed.Count + " barrelDamage=" + barrelBound + " thicknesses=gameEstimates hullAndTurretMainArraysUnchanged=1");
         }
@@ -169,7 +321,7 @@ namespace B3AMod
 
         internal GameObject Make(MeshFilter source, Mesh mesh, string profile, float mm, float ke, float ce)
         {
-            var go = new GameObject("B3A_EXT_" + source.name);
+            var go = new GameObject("B3A_EXT_" + (profile == "Sight glass" ? "commander_window" : source.name));
             go.SetActive(false);
             go.transform.SetParent(source.transform, false);
             var piece = go.AddComponent<B3AExteriorPiece>();
@@ -189,7 +341,9 @@ namespace B3AMod
             go.AddComponent<B3AArmourMarker>();
             var armor = go.AddComponent<UniformArmor>();
             armor.Unit = owner;
-            armor.SetName("B3A " + profile + " / " + source.name);
+            armor.SetName(profile == "Sight glass" ? "B3A Sight glass" :
+                profile == "Commander cupola" ? (source.name == "hatch_02" ? "B3A Commander hatch" : "B3A Commander cupola") :
+                "B3A " + profile + " / " + source.name);
             armor.ThicknessListed = UniformArmor.ThicknessMode.ActualThickness;
             armor.PrimarySabotRha = mm;
             armor.PrimaryHeatRha = mm;
@@ -214,7 +368,7 @@ namespace B3AMod
                 ThicknessSource = GHPC.Equipment.ArmorType.RhaSource.Multipliers,
                 RhaeMultiplierKe = ke,
                 RhaeMultiplierCe = ce,
-                CanRicochet = profile != "Lamp glass",
+                CanRicochet = profile != "Lamp glass" && profile != "Sight glass",
                 CanShatterLongRods = false,
                 NormalizesHits = false
             };

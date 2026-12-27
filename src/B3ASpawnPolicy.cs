@@ -6,6 +6,7 @@ using GHPC.Mission.Data;
 using GHPC.Vehicle;
 using GHPC.AI;
 using HarmonyLib;
+using NWH.WheelController3D;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -55,6 +56,7 @@ namespace B3AMod
             harmony.CreateClassProcessor(typeof(B3AUnitRegistry.MenuListPatch)).Patch();
             harmony.CreateClassProcessor(typeof(StringSpawn)).Patch();
             harmony.CreateClassProcessor(typeof(SpawnSetup)).Patch();
+            harmony.CreateClassProcessor(typeof(LateSpawnWheels)).Patch();
             harmony.CreateClassProcessor(typeof(LookupPatch)).Patch();
         }
 
@@ -88,6 +90,33 @@ namespace B3AMod
                 if (requests != null && requests.Count > 0)
                     requests.Pop();
                 return __exception;
+            }
+        }
+
+        // A direct spawn in a running mission can request wheel audio before
+        // the wheel controllers have cached their transforms in Awake.
+        [HarmonyPatch(typeof(GHPC.Audio.VehicleAudioController), "FindFrontBackWheels")]
+        internal static class LateSpawnWheels
+        {
+            static readonly System.Reflection.MethodInfo CacheTransform =
+                AccessTools.PropertySetter(typeof(WheelController), "transform");
+
+            static void Prefix(GHPC.Audio.VehicleAudioController __instance, WheelController[] __0)
+            {
+                if (requests == null || requests.Count == 0 || requests.Peek() != B3AUnitRegistry.Key ||
+                    CacheTransform == null || __0 == null)
+                    return;
+                var vehicle = __instance.GetComponent<Vehicle>();
+                if (!vehicle || (vehicle.UniqueName != B3AUnitRegistry.Base && vehicle.UniqueName != B3AUnitRegistry.Key))
+                    return;
+                foreach (var wheel in __0)
+                {
+                    if (!wheel || wheel.transform)
+                        continue;
+                    var tr = ((Component)wheel).transform;
+                    if (tr && tr.IsChildOf(vehicle.transform))
+                        CacheTransform.Invoke(wheel, new object[] { tr });
+                }
             }
         }
 

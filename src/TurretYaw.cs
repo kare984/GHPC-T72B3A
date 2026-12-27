@@ -24,6 +24,7 @@ namespace B3AMod
         public float yawOffsetDeg = 0f; // prefab is authored facing +Z, so no rest offset
         private Transform pivot;
         Transform head, headParent, cupola;
+        SosnaFireControl optics;
         Vector3 stockEye;
         // The exposed commander stands on the visible ring axis. Only the
         // ordinary free-look slot moves. SOSNA positions the linked optic.
@@ -128,7 +129,13 @@ namespace B3AMod
             pivot.localPosition = pivotBaseLocalPos;
             pivot.localRotation = Quaternion.AngleAxis(tiltDeg, Vector3.right) * Quaternion.AngleAxis(yaw + yawOffsetDeg, Vector3.up);
             if (head && cupola && head.parent == headParent)
+            {
+                if (!optics)
+                    optics = head.GetComponentInParent<SosnaFireControl>(true);
+                if (optics && optics.UsingCommander)
+                    return;
                 head.position = cupola.position + cupola.parent.up * .74f;
+            }
         }
     }
 }

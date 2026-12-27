@@ -410,6 +410,25 @@ namespace B3AMod
                 resetStick?.Invoke(input, null);
         }
 
+        // Measured glass centre in the local frame of the rotating ring.
+        static readonly Vector3 Glass = new Vector3(.007281f, .147857f, -.264693f);
+        internal bool HasWindow => azimuth && azimuth.parent && owner && !owner.Neutralized;
+        internal Vector3 WindowForward => -azimuth.forward;
+        internal Vector3 WindowPosition => azimuth.TransformPoint(Glass) + WindowForward * .068f;
+
+        internal void LookThroughWindow(Vector3 view)
+        {
+            if (!HasWindow || AarController.InAar)
+                return;
+            Vector3 local = azimuth.parent.InverseTransformDirection(-view);
+            if (local.x * local.x + local.z * local.z < .0001f)
+                return;
+            var yaw = Quaternion.AngleAxis(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, Vector3.up);
+            if (control && control.TurretPlatform)
+                control.TurretPlatform.LocalRotation = yaw;
+            azimuth.localRotation = yaw;
+        }
+
         void LateUpdate()
         {
             if (elevation && !elevation.localRotation.Equals(lastElevation))

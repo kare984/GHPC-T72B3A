@@ -137,6 +137,9 @@ namespace B3AMod
             Add("FCS Panel Enabled", true, "瞄具显示实际测距、弹种、装填状态与热像预锁定提示。");
             Add("FCS Panel Language", "ZH", "火控面板语言 / Language / Язык: ZH 中文, EN English, RU Русский。");
             Add("Turret Azimuth Enabled", true, "炮镜显示炮塔相对车体方向仪表。");
+            Add(CommanderKeys.View, CommanderKeys.ViewDefault, CommanderKeys.ViewHint);
+            Add(CommanderKeys.Control, CommanderKeys.ControlDefault, CommanderKeys.ControlHint);
+            Add("Commander Sight Language", "FCS", "车长镜内语言 / Commander / Командир. FCS 跟随火控面板，ZH 中文，EN English，RU Русский。");
             Add("Turret Azimuth Language", "ZH", "炮塔方向仪表语言 / Language / Язык: ZH 中文, EN English, RU Русский。");
             category.SaveToFile(false);
         }
@@ -165,6 +168,18 @@ namespace B3AMod
         {
             Initialize();
             return (Get<string>("Arena Panel Style") ?? "Panel").Trim().ToLowerInvariant();
+        }
+
+        internal static CommanderKeys.Pair CommanderBinding =>
+            CommanderKeys.Get(Get<string>(CommanderKeys.View), Get<string>(CommanderKeys.Control));
+
+        internal static string CommanderLanguage()
+        {
+            Initialize();
+            string lang = (Get<string>("Commander Sight Language") ?? "").Trim();
+            if (lang.Length == 0 || lang.Equals("FCS", StringComparison.OrdinalIgnoreCase))
+                return InstrumentLanguage("FCS Panel Language");
+            return B3AInstrumentHud.Language(lang);
         }
 
         internal static string InstrumentLanguage(string key)

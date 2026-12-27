@@ -39,7 +39,7 @@ namespace B3AMod
         static readonly Color32 BackupInk = new Color32(23, 24, 22, 220);
         static readonly Color32 DayInk = new Color32(8, 8, 8, 255);
         static readonly Color32 LitInk = new Color32(255, 74, 43, 250);
-        internal static Texture2D Raster(ReticleSO tree, bool day, float fov, int width, int height, bool keepReadable = false, bool backup = false, bool maskOnly = false)
+        internal static Texture2D Raster(ReticleSO tree, bool day, float fov, int width, int height, bool keepReadable = false, bool backup = false, bool maskOnly = false, int monitor = 0)
         {
             var pixels = new Color32[width * height];
             float scale = Scale(day, fov, height);
@@ -48,13 +48,36 @@ namespace B3AMod
                 foreach (var element in plane.elements)
                     foreach (var stroke in Lines(element))
                     {
-                        if (!day && (Mathf.Abs(stroke.position.x) > 80 || Mathf.Abs(stroke.position.y) > 50))
+                        Vector2? offset = null;
+                        if (monitor != 0)
+                        {
+                            // Separate the source's two acquisition frames from
+                            // the central mark as in the wide/narrow plates 7.4.
+                            bool centreMark = Mathf.Abs(stroke.position.x) < 24 && Mathf.Abs(stroke.position.y) < 12;
+                            if (centreMark == (monitor == 1))
+                                continue;
+                            if (centreMark)
+                                scale = height / (2000f * Mathf.Tan(fov * Mathf.Deg2Rad * .5f)) * (4f / 12.9665f);
+                            else
+                            {
+                                bool inner = Mathf.Abs(stroke.position.x) < 50 && Mathf.Abs(stroke.position.y) < 32;
+                                float pixel = height / (2000f * Mathf.Tan(fov * Mathf.Deg2Rad * .5f));
+                                float arm = pixel * (inner ? 2f : 5f);
+                                bool horiz = Mathf.Abs(Mathf.Sin(stroke.rotation.DEGS * Mathf.Deg2Rad)) < .5f;
+                                float dx = pixel * (inner ? 5f : 26.165f) - (horiz ? arm * .5f : 0);
+                                float dy = pixel * (inner ? 5f : 19.62f) - (horiz ? 0 : arm * .5f);
+                                scale = arm / stroke.length.MRADS;
+                                offset = new Vector2(Mathf.Sign(stroke.position.x) * dx, Mathf.Sign(stroke.position.y) * dy);
+                            }
+                        }
+                        else if (!day && (Mathf.Abs(stroke.position.x) > 80 || Mathf.Abs(stroke.position.y) > 50))
                             continue; // Outer framing follows the original screen aperture, not angular zoom.
-                        Vector2 centre = new Vector2(width * .5f + stroke.position.x * scale, height * .5f - stroke.position.y * scale);
+                        var at = offset ?? new Vector2(stroke.position.x * scale, stroke.position.y * scale);
+                        Vector2 centre = new Vector2(width * .5f + at.x, height * .5f - at.y);
                         float angle = stroke.rotation.DEGS * Mathf.Deg2Rad;
                         Vector2 extent = new Vector2(Mathf.Cos(angle), -Mathf.Sin(angle)) * stroke.length.MRADS * scale * .5f;
                         Vector2 a = centre - extent, b = centre + extent;
-                        float radius = Mathf.Max(.8f, stroke.thickness.MRADS * scale * .5f);
+                        float radius = monitor > 0 ? Mathf.Max(.91f, height / 800f) : Mathf.Max(.8f, stroke.thickness.MRADS * scale * .5f);
                         if (Mathf.Max(a.x, b.x) + radius < 0 || Mathf.Min(a.x, b.x) - radius > width || Mathf.Max(a.y, b.y) + radius < 0 || Mathf.Min(a.y, b.y) - radius > height)
                             continue;
                         int steps = Mathf.Clamp(Mathf.CeilToInt((b - a).magnitude * 1.5f), 1, 16000), reach = Mathf.CeilToInt(radius + .5f);
@@ -306,27 +329,30 @@ namespace B3AMod
             backupCache.Clear();
         }
 
-        internal static void Draw(ReticleSO tree, bool day, float fov, float range, bool valid, bool showRange = true, bool lit = false)
+        internal static void Draw(ReticleSO tree, bool day, float fov, float range, bool valid, bool showRange = true, bool lit = false, bool monitor = false)
         {
             if (tree == null)
                 return;
-            string key = tree.name + "/" + Screen.width + "/" + Screen.height + "/" + (day ? fov.ToString("F3") : "TV");
+            string key = tree.name + "/" + Screen.width + "/" + Screen.height + "/" + (day || monitor ? fov.ToString("F3") : "TV");
             if (!cache.TryGetValue(key, out var texture))
             {
-                if (cache.Count >= 4)
+                if (cache.Count >= 7)
                 {
                     foreach (var image in cache.Values)
                         Object.Destroy(image);
                     cache.Clear();
                 }
 
-                cache[key] = texture = Raster(tree, day, fov, Screen.width, Screen.height, maskOnly: true);
+                cache[key] = texture = Raster(tree, day, fov, Screen.width, Screen.height, maskOnly: true, monitor: monitor ? (fov > 4 ? 1 : 2) : 0);
             }
 
             // Tint cached coverage only. The scope mask, panel, and thermal
             // channel retain their own colours when the player toggles the light.
             Color ink = day ? (Color)(lit ? LitInk : DayInk) : Color.white;
-            B3AInstrumentHud.DrawOriginalReticle(texture, ink);
+            if (monitor)
+                B3AInstrumentHud.DrawTubeMark(texture);
+            else
+                B3AInstrumentHud.DrawOriginalReticle(texture, ink);
             if (!showRange)
                 return;
             var items = B3AInstrumentHud.Preview;

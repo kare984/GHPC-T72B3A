@@ -2,6 +2,20 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Downloads](https://github.com/kare984/GHPC-T72B3A/releases)
 
+## v0.2.42
+
+- 按 `,` 进出车长观察窗，按 `.` 接管或交还主炮。车长窗初始朝后，观察时车长塔独立转动。`T` 切换日光与热像，舱口的 `T` 快捷入口保留。
+- 车长热像使用松树 U 的独立分划，激光告警移到镜框外侧，另一侧显示炮塔方位、装填和禁射状态。`"Commander Sight Language"` 可选 `"ZH"`、`"EN"`、`"RU"`，默认 `"FCS"` 跟随火控面板。
+- 炮手日镜保留圆形目镜，热像采用独立显示器。装填、武器、测距、竞技场余量和激光告警集中在下缘，开关设置保留。
+- 车长塔外壳、舱盖及观察窗玻璃的受击区域随对应模型旋转，分别判定。补齐了炮塔后下缘和活动炮盾的受击面，保留原装甲数值。
+- 调整移动、转向、变倍、锁定和车长接管时的视线衔接。切回炮手后恢复原通道。
+
+- Use `,` to enter or leave the rear-facing commander’s window. The cupola turns independently. Press `.` to take or release gun control. `T` switches between day and thermal views and still works from the hatch.
+- The commander uses a separate Sosna-U thermal reticle. A larger laser warning unit sits beside the window, opposite the turret bearing and loading indicators. Set `"Commander Sight Language"` to `"EN"`, `"ZH"` or `"RU"`. The default, `"FCS"`, follows the fire control panel.
+- The gunner has a round day optic and a separate thermal monitor. The lower instruments group the loader, weapon, range, Arena-M count and laser warning. Existing display choices carry over.
+- The cupola shell, hatch and sight glass have separate hit surfaces that turn with the model. Fixed hit coverage at the lower rear of the turret and on the moving mantlet. Armor ratings are unchanged.
+- Improved sight continuity when driving, turning, zooming, tracking and handing control between stations. Returning to the gunner restores the previous channel.
+
 ## v0.2.41
 
 - 松树-U 日镜、1A40 副镜和车顶 K-10T 可分别开关分划照明。按 `C` 切换副镜，回到主镜时保留原来的照明状态。热像极性和仪表亮度不受影响。

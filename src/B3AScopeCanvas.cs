@@ -17,6 +17,24 @@ namespace B3AMod
         internal B3AScopeBookmark Bookmark { get; } = new B3AScopeBookmark();
 
         internal static bool CanShow(PlayerInput input) => !WorldScript.HideHud && (input == null || (!input.IsMapActive && !input.SuspendCameraInputs && (input.MenuController == null || !input.MenuController.HasActiveMenu)));
+        static Font stationFont;
+        static bool triedFont;
+        static Font MonitorFont(Font fallback)
+        {
+            if (!triedFont)
+            {
+                triedFont = true;
+                var available = Font.GetOSInstalledFontNames();
+                foreach (var family in new[] { "Microsoft YaHei", "SimHei", "DengXian", "Noto Sans CJK SC", "WenQuanYi Micro Hei" })
+                    if (System.Array.IndexOf(available, family) >= 0)
+                    {
+                        stationFont = Font.CreateDynamicFontFromOSFont(family, 32);
+                        if (stationFont != null) { stationFont.hideFlags = HideFlags.HideAndDontSave; break; }
+                    }
+            }
+            return stationFont != null ? stationFont : fallback;
+        }
+
         internal void Begin()
         {
             items.Clear();
@@ -56,14 +74,15 @@ namespace B3AMod
                     var label = Get(labels, labelCount++);
                     if (font == null)
                         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                    if (label.font != font)
-                        label.font = font;
+                    var face = item.Station ? MonitorFont(font) : font;
+                    if (label.font != face)
+                        label.font = face;
                     if (label.text != item.Text)
                         label.text = item.Text;
                     if (label.fontSize != item.FontSize)
                         label.fontSize = item.FontSize;
                     label.alignment = TextAnchor.MiddleCenter;
-                    label.fontStyle = FontStyle.Bold;
+                    label.fontStyle = item.Station ? FontStyle.Normal : FontStyle.Bold;
                     label.horizontalOverflow = HorizontalWrapMode.Overflow;
                     label.verticalOverflow = VerticalWrapMode.Overflow;
                     graphic = label;
@@ -73,7 +92,8 @@ namespace B3AMod
                 if (graphic.color != item.Color)
                     graphic.color = item.Color;
                 var rect = graphic.rectTransform;
-                rect.anchoredPosition = new Vector2(item.Rect.center.x, -item.Rect.center.y);
+                float baseline = item.Station && stationFont != null ? Mathf.Round(item.FontSize * .16f) : 0f;
+                rect.anchoredPosition = new Vector2(item.Rect.center.x, -item.Rect.center.y + baseline);
                 rect.sizeDelta = item.Rect.size;
                 rect.localRotation = Quaternion.Euler(0f, 0f, -item.Angle);
                 if (rect.GetSiblingIndex() != order)

@@ -31,3 +31,6 @@
 !/docs/images/*.png
 !/docs/images/arena-airburst.jpg
 !/docs/images/arena-load.jpg
+!/src/Station*.png
+!/src/SosnaMonitor.png
+!/docs/images/b3a-*.jpg

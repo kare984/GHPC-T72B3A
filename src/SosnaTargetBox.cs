@@ -11,6 +11,7 @@ namespace B3AMod
     internal sealed class SosnaTargetBox
     {
         internal Vehicle Candidate { get; private set; }
+        internal Vector3 AcquisitionPoint { get; private set; }
 
         float nextScan;
         internal void Clear()
@@ -82,10 +83,7 @@ namespace B3AMod
         }
 
         static bool IsEnemy(Vehicle v, Vehicle owner) => v != null && v != owner && v.Allegiance != GHPC.Faction.Neutral && v.Allegiance != owner.Allegiance && !v.Neutralized;
-        // The old RaycastNonAlloc(128) silently rejected a lock when the ray
-        // crossed more than 128 colliders. Normal candidate scanning is now a
-        // single closest-hit ray (cheap); the 5x5 acquisition gate is only
-        // cast when X is actually pressed.
+        // Use a single ray for the passive cue and a 3x3 gate on the X key.
         internal void Scan(Camera camera, Vehicle owner, bool force = false)
         {
             if (!force && Time.unscaledTime < nextScan)
@@ -127,6 +125,7 @@ namespace B3AMod
                     {
                         bestScore = score;
                         best = vehicle;
+                    AcquisitionPoint = hit.point;
                     }
                 }
 

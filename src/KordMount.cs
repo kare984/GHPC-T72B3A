@@ -75,6 +75,7 @@ namespace B3AMod
             Pin(pitch, v, "roll_05");
             Pin(yaw, h, "roll_04");
             Pin(yaw, h, "roll_06");
+            B3AExteriorArmor.TrackCupola(owner, yaw);
             RoofStation.Attach(owner, yaw, pitch, emitter, "6P50 Kord", "roll_03", "roll_04");
         }
     }

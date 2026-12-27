@@ -28,7 +28,8 @@ namespace B3AMod
             var control = unit != null ? unit.GetComponent<SosnaFireControl>() : null;
             if (control == null || !control.IsInstalled || control.MainFireControl != __instance)
                 return;
-            if ((__instance.AimPoint - __state).sqrMagnitude > .0001f)
+            // Sub-centimetre changes accumulate when FixedUpdate runs between camera frames.
+            if (!__instance.AimPoint.Equals(__state))
                 __instance.SetAimWorldPosition(__state);
         }
     }

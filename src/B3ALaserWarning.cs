@@ -150,7 +150,7 @@ namespace B3AMod
             {
                 var arena = GetComponent<B3AArenaM>();
                 if (arena != null)
-                    arena.DrawInstrument(thermal, laser);
+                    arena.DrawInstrument(thermal);
             }
 
             if (laser)

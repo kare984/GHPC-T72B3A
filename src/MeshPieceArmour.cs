@@ -20,14 +20,10 @@ namespace B3AMod
             ("ex_decor", "External stowage box", 10f, 12f), // structural steel boxes, APS launchers, racks
             ("aps_kit", "Arena APS launcher", 10f, 12f), // APS_KIT mesh lives in its own prefab (units are metres, not 40/m)
             ("hatch_01", "Driver hatch", 60f, 75f), // driver hatch on the glacis: slightly thicker than the turret hatches
-            ("hatch_02", "Turret commander hatch", 40f, 50f),
             ("hatch_03", "Turret loader hatch", 40f, 50f),
             ("hatch_06", "Engine deck hatch", 20f, 25f), // rear deck covers
             ("hatch_07", "Engine deck hatch", 20f, 25f),
             ("hatch_09", "Engine deck hatch", 20f, 25f), // third deck cover under the engine hatch
-            ("bone_mg_aa_h_01", "Turret commander cupola", 40f, 50f), // same thickness as the hatch: they form one cupola
-            ("vehicle#bone_gun", "Gun mantlet", 250f, 300f),
-            ("bone_gun", "Gun mantlet", 250f, 300f), // cast mantlet block
         // bone_turret is the visual parent, not a separate shell. SkinPatchArmour owns its regions.
         };
         internal static void Run(Vehicle vic)

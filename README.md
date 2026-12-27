@@ -1,6 +1,6 @@
 # T-72B3A for Gunner, HEAT, PC!
 
-[简体中文](README.zh-CN.md) · [Download v0.2.41](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.41/T-72B3A-0.2.41-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
+[简体中文](README.zh-CN.md) · [Download v0.2.42](https://github.com/kare984/GHPC-T72B3A/releases/download/v0.2.42/T-72B3A-0.2.42-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T72B3A/issues)
 
 **Mod Bridge included** · Extract both `Mods` and `Plugins` into the `Bin` folder next to `GHPC.exe`. The full ZIP includes [GHPC Mod Bridge 0.1.0](https://github.com/kare984/GHPC-Mod-Bridge/releases/tag/v0.1.0). If you already have that version or a newer one, update only `Mods`.
 
@@ -8,7 +8,7 @@
 
 The T-72B3A is available in the vehicle selector. The showcase adds one vehicle near the T-80B or T-72M1 when space permits. **Mission replacement is optional and disabled by default.**
 
-[![T-72B3A in summer netting, select for the 4K original](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-summer-4k.png)
+[![T-72B3A in summer netting, select for the 4K original](docs/images/b3a-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.42/docs/images/b3a-summer-4k.png)
 
 *Select either seasonal view for the original 3840 × 2160 PNG.*
 
@@ -18,14 +18,28 @@ The T-72B3A is available in the vehicle selector. The showcase adds one vehicle 
 
 Press C to use the 1A40 backup sight. In thermal view, press X to toggle target tracking. Full changes are listed in the [release notes](CHANGELOG.md).
 
-## Commander view and seasonal camouflage
+## Commander observation and gun control
 
-- The commander's view is centered on the cupola. Press `F` to select the **6P50 Kord**. In commander or third-person view, hold Smooth Aim (right mouse button by default) and move the mouse to turn the mount. Release to look around freely. Leave the mount facing aft to clear the view.
+The window under the IR lamp faces aft at rest. Press the main keyboard comma `,` to enter or leave. Look around to turn the cupola independently. Facing forward brings the main gun and turret roof into view. Press `T` to switch between day and thermal. `T` at the open hatch also enters the thermal monitor.
+
+- **Amber** · Observe and zoom while the gunner retains control.
+- **Green** · With the main gun selected, press period `.` to take control. You can now range and fire. `X` toggles tracking in thermal. Press `.` again to hand back. Switching channels preserves control. Leaving the window releases it.
+- **Red** · Control is unavailable. Check the current weapon and crew status.
+
+The laser warning instrument sits outside the right edge of the bezel. The left bank shows control, bearing and loading status. Use two distinct Unity KeyCodes in the settings below. Reserve `T` for channel switching.
+
+| Commander day view | Commander thermal view |
+| :---: | :---: |
+| [![Commander day view](docs/images/b3a-command.jpg)](docs/images/b3a-command.jpg) | [![Commander thermal view](docs/images/b3a-control.jpg)](docs/images/b3a-control.jpg) |
+
+## Hatch, roof gun and seasonal camouflage
+
+- Select the **6P50 Kord** with `F` from the ordinary hatch or third-person view. Hold Smooth Aim (right mouse button by default) and move the mouse to turn the mount. Release to look around freely.
 - The mount is unstabilized. Press `Shift` to use the **K-10T**. The Kord carries a 50-round belt and 500 in reserve. The IR lamp turns with the ring. The X-ray model moves with the weapon.
 - Patchy winter whitewash leaves some of the original paint visible. The expanded turret net clears the hatches, ejection port, laser receivers, APS radar and interceptor ports.
 - Set `Summer Camouflage Net`, `Winter Camouflage Net` and `Winter Paint` independently under `[T-72B3A]`. All three default to `true`. The snow material fix also works with winter paint off.
 
-[![T-72B3A in winter camouflage on the snowy range](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.41/docs/images/b3a-winter-4k.png)
+[![T-72B3A in winter camouflage on the snowy range](docs/images/b3a-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T72B3A/v0.2.42/docs/images/b3a-winter-4k.png)
 
 **Independent updates** · [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) is still maintained separately and works without any T-72. B3A also runs alone or alongside [T-72B 1985/1989](https://github.com/kare984/GHPC-T-72B-1985-1989). For the vehicle alone, install just `Mods`.
 
@@ -52,7 +66,7 @@ The twelve countermeasures have a matte olive-grey finish in the exterior view. 
 Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1 Open-Beta`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC and close the game.
-2. Download **`T-72B3A-0.2.41-full.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.41). GitHub's `Source code` archives omit the runtime assets.
+2. Download **`T-72B3A-0.2.42-full.zip`** from **Assets** on the [Releases page](https://github.com/kare984/GHPC-T72B3A/releases/tag/v0.2.42). GitHub's `Source code` archives omit the runtime assets.
 3. Merge `Mods` and `Plugins` into `Gunner HEAT PC\Bin`. Keep `GHPCModBridge.dll` only in `Plugins` so it can load before the vehicle mods.
 4. Launch GHPC and select **T-72B3A** or open the vehicle showcase.
 
@@ -72,6 +86,10 @@ Check `Bin/UserData/GHPCModBridge.txt` after launch. To remove B3A, close GHPC a
 
 ## In-game displays
 
+| Gunner day sight | Gunner thermal sight |
+| :---: | :---: |
+| [![Gunner day sight](docs/images/b3a-day.jpg)](docs/images/b3a-day.jpg) | [![Gunner thermal sight](docs/images/b3a-thermal-en.jpg)](docs/images/b3a-thermal-en.jpg) |
+
 | Laser warning | Arena-M |
 | :---: | :---: |
 | [![English laser warning panel with a circular display and status lights](docs/images/laser-en.png)](docs/images/laser-en.png) | [![English Arena-M panel showing four groups and a total of 12](docs/images/arena-en.png)](docs/images/arena-en.png) |
@@ -82,6 +100,8 @@ Check `Bin/UserData/GHPCModBridge.txt` after launch. To remove B3A, close GHPC a
 
 ### Display settings
 
+`"Commander Sight Language"` follows the fire control panel (`"FCS"`) by default. Override it with `"ZH"`, `"EN"` or `"RU"`.
+
 The first launch creates a `[T-72B3A]` section in `Bin\UserData\MelonPreferences.cfg`. Close the game before editing the existing entries. The following example enables both panels in English with audible laser alerts.
 
 ```toml
@@ -90,6 +110,9 @@ The first launch creates a `[T-72B3A]` section in `Bin\UserData\MelonPreferences
 "Laser Warning Language" = "EN"
 "Arena Panel Language" = "EN"
 "Arena Panel Style" = "Panel"
+"Commander Sight Key" = "Comma"
+"Commander Takeover Key" = "Period"
+"Commander Sight Language" = "FCS"
 ```
 
 Each display supports `"EN"` (English), `"ZH"` (Simplified Chinese, default) and `"RU"` (Russian). Set `Arena Panel Style` to `"Panel"` for the layout shown above, `"Dial"` for the round display or `"Off"` to hide the counter.
